@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TN Schemes Voice Assistant</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 1.5rem; /* rounded-3xl */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* shadow-xl */
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 600px;
+        }
+        .chat-header {
+            background-color: #4f46e5; /* indigo-600 */
+            color: white;
+            padding: 1.5rem;
+            border-top-left-radius: 1.5rem;
+            border-top-right-radius: 1.5rem;
+            text-align: center;
+        }
+        .chat-body {
+            flex-grow: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background-color: #f9fafb; /* gray-50 */
+        }
+        .message {
+            max-width: 80%;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            word-wrap: break-word;
+        }
+        .message.user {
+            background-color: #dbeafe; /* blue-100 */
+            align-self: flex-end;
+            border-bottom-right-radius: 0.25rem; /* rounded-br-lg */
+        }
+        .message.assistant {
+            background-color: #e0f2fe; /* light blue for assistant */
+            align-self: flex-start;
+            border-bottom-left-radius: 0.25rem; /* rounded-bl-lg */
+        }
+        .chat-input-area {
+            display: flex;
+            padding: 1.5rem;
+            gap: 1rem;
+            border-top: 1px solid #e5e7eb; /* gray-200 */
+        }
+        .chat-input-area input {
+            flex-grow: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid #d1d5db; /* gray-300 */
+            border-radius: 0.75rem; /* rounded-xl */
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .chat-input-area input:focus {
+            border-color: #4f46e5; /* indigo-600 */
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+        .chat-input-area button {
+            background-color: #4f46e5; /* indigo-600 */
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem; /* rounded-xl */
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .chat-input-area button:hover {
+            background-color: #4338ca; /* indigo-700 */
+            transform: translateY(-1px);
+        }
+        .chat-input-area button:active {
+            transform: translateY(0);
+        }
+        .stop-button {
+            background-color: #dc2626; /* red-600 */
+        }
+        .stop-button:hover {
+            background-color: #b91c1c; /* red-700 */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="chat-header">
+            <h1 class="text-2xl font-bold">TN Schemes Voice Assistant</h1>
+            <p class="text-sm mt-1">Ask me anything about Tamil Nadu Women Empowerment Schemes!</p>
+        </div>
+        <div id="chat-body" class="chat-body">
+            <!-- Initial assistant message -->
+            <div class="message assistant">Hello! I'm your assistant for Tamil Nadu Women Empowerment Schemes. How can I help you today?</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="user-input" placeholder="Type or speak your question here..." class="rounded-xl">
+            <button id="record-button" class="rounded-xl bg-green-600 hover:bg-green-700">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0 5 5 0 01-5 5 1 1 0 00-1 1v1a1 1 0 102 0v-1z" clip-rule="evenodd" />
+                    <path fill-rule="evenodd" d="M11 15.059V17a1 1 0 11-2 0v-1.941A8.001 8.001 0 003 8a1 1 0 10-2 0 10 10 0 0110 9.959V18a1 1 0 102 0v-2.941A8.001 8.00078 0 0019 8a1 1 0 10-2 0 5 5 0 01-5 5H9a5 5 0 01-5-5 1 1 0 10-2 0 10 10 0 0010 7.059z" clip-rule="evenodd" />
+                </svg>
+                Record
+            </button>
+            <button id="send-button" class="rounded-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd" />
+                </svg>
+                Ask
+            </button>
+            <button id="stop-button" class="rounded-xl stop-button">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                </svg>
+                Stop
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Q&A data parsed from the provided text
+        const qnaData = [
+            { q: "As a woman living in Tamil Nadu, am I eligible for the 1000 Rupees Scheme?", a: "Yes, all women residing in Tamil Nadu who are above 21 years of age are generally eligible, provided they meet other criteria." },
+            { q: "Is there an age requirement for women to be eligible for the 1000 Rupees Scheme?", a: "Yes, applicants must be above 21 years of age." },
+            { q: "If I am a transgender person, can I apply for the 1000 Rupees Scheme?", a: "Yes, transgender persons residing in Tamil Nadu who are above 21 years of age are also eligible." },
+            { q: "My ration card lists a male as the head of the family. Can I, as his wife, still be considered the 'woman head of the family' for the 1000 Rupees Scheme?", a: "Yes, if a male is named as the head on the ration card, his wife, as mentioned in the ration card, is considered the woman head of the family for this scheme." },
+            { q: "I am an unmarried woman and the head of my household. Am I eligible for the 1000 Rupees Scheme?", a: "Yes, unmarried women who are heads of their households are eligible." },
+            { q: "I am a widow and the head of my household. Can I apply for the 1000 Rupees Scheme?", a: "Yes, widows who are heads of their households are eligible." },
+            { q: "What is the maximum annual family income allowed to be eligible for the 1000 Rupees Scheme?", a: "The annual family income of the woman applicant must be below Rs. 2.5 lakh." },
+            { q: "My family owns some land. Does this affect my eligibility for the 1000 Rupees Scheme?", a: "Yes, your family should not own more than 10 acres of dry land or five acres of wetland." },
+            { q: "Is there a limit on electricity consumption for the 1000 Rupees Scheme?", a: "Yes, the annual household power consumption of the woman should be below 3,600 units." },
+            { q: "My family owns a car. Does this make me ineligible for the 1000 Rupees Scheme?", a: "Yes, if your family owns a car or a four-wheeler, you are not eligible." },
+            { q: "I am a government employee's wife. Am I eligible for the 1000 Rupees Scheme?", a: "No, wives of government employees (State and Central Government) are not eligible." },
+            { q: "My husband works in a bank. Does this exclude me from the 1000 Rupees Scheme?", a: "Yes, wives of bank employees are not eligible." },
+            { q: "My spouse works for a Public Sector Undertaking (PSU). Am I excluded from the 1000 Rupees Scheme?", a: "Yes, wives of Public Sector Undertakings (PSUs) employees are not eligible." },
+            { q: "I pay income tax. Does this affect my eligibility for the 1000 Rupees Scheme?", a: "Yes, income taxpayers are not eligible." },
+            { q: "I receive a pension. Does this make me ineligible for the 1000 Rupees Scheme?", a: "Yes, pensioners are not eligible." },
+            { q: "I pay professional tax. Am I excluded from the 1000 Rupees Scheme?", a: "Yes, professional taxpayers are not eligible." },
+            { q: "My family member is an elected representative of a local body. Does this affect my eligibility for the 1000 Rupees Scheme?", a: "Yes, elected representatives of local bodies are not eligible." },
+            { q: "When did the online registration for the 1000 Rupees Scheme start?", a: "Online registration began on September 15, 2023." },
+            { q: "How can I apply for the 1000 Rupees Scheme online?", a: "You need to visit the KMUT website (https://kmut.tn.gov.in/), click ‘Login’, enter your user ID and password, access the application form, fill in details, upload documents, and submit." },
+            { q: "Is it necessary to take a printout after submitting the online application for the 1000 Rupees Scheme?", a: "Yes, it is advisable to take a printout of the submitted form for future reference." },
+            { q: "Can I apply for the 1000 Rupees Scheme offline?", a: "Yes, you can obtain the application form from nearby ration shops, fill it out, and submit it there." },
+            { q: "What happens to the offline application forms submitted at ration shops for the 1000 Rupees Scheme?", a: "The ration shops are responsible for forwarding these applications to the government." },
+            { q: "What documents do I need to apply for the 1000 Rupees Scheme?", a: "You need an Aadhaar card, mobile number, bank account details, income certificate, self-declaration, ration card, family details, and a Tamil Nadu domicile certificate." },
+            { q: "If I am a widow applying for the 1000 Rupees Scheme, do I need any additional documents?", a: "Yes, a death certificate of your husband is also required." },
+            { q: "What is the financial benefit provided by the Kalaignar Magalir Urimai Thogai Scheme?", a: "The scheme provides Rs. 1,000 every month." },
+            { q: "How will I receive the monthly Rs. 1,000 from the scheme?", a: "The funds are deposited directly into the bank accounts of eligible women heads of families through Direct Benefit Transfer (DBT)." },
+            { q: "Were ATM cards issued for the 1000 Rupees Scheme beneficiaries?", a: "Yes, ATM cards were issued to eligible women to facilitate easy withdrawal of the allocated amount." },
+            { q: "How does this monthly financial assistance help women like me?", a: "It helps women meet their daily needs and expenses, reducing dependency and improving their livelihood and standard of living." },
+            { q: "How many women beneficiaries were initially identified for the 1000 Rupees Scheme?", a: "Approximately 1.06 crore women beneficiaries were initially identified by the TN Government." },
+            { q: "How can I check the status of my 1000 Rupees Scheme application?", a: "Visit the Tamil Nadu e-District website (https://edistricts.tn.gov.in/socialwelfare/status.html), select \"Application Number,\" enter the Application ID, name, and date of birth, then click ‘Get Status’." },
+            { q: "What does it mean if the 1000 Rupees Scheme amount is not credited to my account?", a: "If the amount is not credited, it means the application has been rejected." },
+            { q: "If my application for the 1000 Rupees Scheme is rejected, how will I know the reason?", a: "An SMS containing the reason for rejection will be sent to the applicant." },
+            { q: "Can I appeal if my 1000 Rupees Scheme application is rejected?", a: "Yes, rejected applicants can file an appeal within 30 days from the date of SMS receipt." },
+            { q: "Where can I file an appeal for a rejected 1000 Rupees Scheme application?", a: "Appeals can be filed through an e-sevai centre." },
+            { q: "Who is the appellate officer for rejected 1000 Rupees Scheme applications?", a: "The Revenue Commissioner acts as the appellate officer for such cases." },
+            { q: "Can I reapply for the 1000 Rupees Scheme if my initial application was rejected or if I missed the first application period?", a: "Yes, reapplication for rejected applicants or those who missed the initial filing period commenced on September 19, 2023, and can be done through the e-sevai centres." },
+            { q: "Will the 1000 Rupees monthly assistance scheme be expanded to include more women in the future?", a: "Yes, the Tamil Nadu government announced on July 6, 2025, that the Kalaignar's Women's Rights Scheme will be expanded to include more eligible women." },
+            { q: "How many women beneficiaries are currently receiving funds under the Kalaignar Magalir Urimai Thittam?", a: "Currently, 1.15 crore women beneficiaries are receiving Rs. 1,000 directly deposited into their bank accounts every month." },
+            { q: "What was the budget allocated for the Kalaignar Magalir Urimai Thittam for the fiscal year 2023-2024?", a: "For the fiscal year 2023-2024, an allocation of Rs 8,123.83 crore was made for the scheme." },
+            { q: "Has the budget for the Kalaignar Magalir Urimai Thittam increased for the current fiscal year (2024-2025)?", a: "Yes, for the fiscal year 2024-2025, the allocation has significantly increased to Rs 13,721.50 crore." },
+            { q: "What is the main goal of the Tamil Nadu State Rural Livelihoods Mission (TNSRLM)?", a: "Its main goal is to establish robust institutional platforms for the rural poor to enhance their household incomes through livelihood enhancements and access to financial and other essential services." },
+            { q: "When was TNSRLM (Mahalir Thittam) initiated by the Government of Tamil Nadu?", a: "It was initiated starting from the year 2012-13." },
+            { q: "How is TNSRLM funded? Is it entirely by the state government?", a: "No, the mission's activities receive funding from both the Government of India and the State Government, with a funding ratio of 60:40 respectively." },
+            { q: "Who are the specific groups targeted by TNSRLM?", a: "The scheme specifically targets the poor, very poor, vulnerable, and differently-abled sections of the community." },
+            { q: "How does TNSRLM organize its beneficiaries to ensure sustainable livelihood opportunities?", a: "These individuals are organized into active Community Based Organisations (CBOs)." },
+            { q: "What are the key features of TNSRLM regarding identifying and mobilizing the poor?", a: "It focuses on identifying and mobilizing remaining poor individuals into the Self Help Group (SHG) network." },
+            { q: "How does TNSRLM strengthen community organizations for the rural poor?", a: "It focuses on establishing and strengthening community organizations for the rural poor." },
+            { q: "Does TNSRLM provide social empowerment through capacity building?", a: "Yes, it aims for social empowerment through capacity building initiatives." },
+            { q: "How does TNSRLM help with products made by Self Help Groups (SHGs)?", a: "It works to improve the quality of SHG products and facilitating marketing." },
+            { q: "Does TNSRLM provide financial assistance directly to individuals or to SHGs?", a: "Financial assistance is provided to SHGs, which they can then lend to their members for economic activities." },
+            { q: "Are there skill training programs for rural youth under TNSRLM?", a: "Yes, it offers employment-linked skill training programs for rural youth." },
+            { q: "How does TNSRLM work with other government departments?", a: "It collaborates with various government departments to leverage their financial and non-financial services." },
+            { q: "Does TNSRLM help rural poor access basic facilities and training in environmental conservation?", a: "Yes, it enables the rural poor to access fundamental facilities and training in environmental conservation and sanitation practices." },
+            { q: "What is the role of Self Help Groups (SHGs) in Mahalir Thittam?", a: "Mahalir Thittam operates based on the Self Help Group (SHG) model, focusing on socio-economic empowerment for women." },
+            { q: "What kind of training is provided to SHG members and office bearers under Mahalir Thittam?", a: "Systematic training is provided for capacity building, aiming for positive qualitative changes in women's attitudes and fostering group cohesion." },
+            { q: "What are some major activities undertaken by Mahalir Thittam?", a: "Major activities include credit rating and linkage, providing a Revolving Fund to SHGs, establishing Panchayat Level Federations (PLFs), creating job opportunities through Skill Training for Youth, organizing Manimegalai Awards and Cultural Competitions, and facilitating Job Melas & Job Fairs, Exhibitions, and College Bazaars." },
+            { q: "Which organization plays a leading role in implementing TNSRLM?", a: "The Tamil Nadu Corporation for Development of Women (TNCDW) plays a leading role." },
+            { q: "How can I contact TNSRLM in Nilgiris district?", a: "You can reach them at 1B Block, Additional Collectorate Building, Finger Post, Udhagai, The Nilgiris. Telephone No: 0423-2444430, Mobile No: 9444094314." },
+            { q: "How can I contact the Project Director for Mahalir Thittam/TNSRLM in Kancheepuram?", a: "You can contact The Project Director at Old DRDA Building, Collectorate Campus, Kancheepuram – 631 502. Office phone: 044-27236348, Email: dpiu_kpm@yahoo.com." },
+            { q: "What is the primary goal of the Tamil Nadu Urban Livelihoods Mission (TNULM)?", a: "Its primary goal is to reduce poverty and vulnerability among urban poor households by enabling them to access gainful self-employment and skilled wage employment opportunities." },
+            { q: "Does TNULM provide shelter for homeless people in urban areas?", a: "Yes, the mission also aims to provide shelter with essential services to the urban homeless in phases." },
+            { q: "How does TNULM support urban street vendors?", a: "TNULM addresses the livelihood concerns of urban street vendors by facilitating their access to suitable spaces, institutional credit, social security, and skills." },
+            { q: "What are the main components of DAY-NULM (TNULM)?", a: "The components include Social Mobilization & Institution Development (SMID), Self-Employment Programme (SEP), Employment through Skill Training & Placement (ESTP), Capacity Building & Training (CBT), and Support to Urban Street Vendors (SUSV)." },
+            { q: "How is TNULM funded?", a: "It is jointly funded by the Central and State Governments in a 60:40 ratio." },
+            { q: "Which organization is responsible for implementing TNULM?", a: "The Tamil Nadu Corporation for Development of Women (TNCDW) is responsible for implementing TNULM." },
+            { q: "Who can benefit from the Annai Sathyavanimuthu Free Supply of Sewing Machines scheme?", a: "Destitute women, widows, economically and socially backward women, and physically handicapped women are the beneficiaries." },
+            { q: "What is the age requirement to receive a free sewing machine?", a: "Applicants must be in the age group of 20 to 40 years." },
+            { q: "Is there an income limit to be eligible for a free sewing machine?", a: "Yes, the annual income of the applicant should not exceed Rs. 72,000/-." },
+            { q: "How can I apply for the Annai Sathyavanimuthu Free Supply of Sewing Machines scheme?", a: "While specific details are not provided, such schemes are typically managed through the Social Welfare Department, likely at the district level. You would generally need to inquire with your local district social welfare office for application forms and submission procedures." },
+            { q: "What was the main reason the Pudhumai Penn Scheme was launched?", a: "The primary motive was to address the societal issue where poor families often consider girl children a burden, leading to early marriages and limited educational opportunities." },
+            { q: "How does the Pudhumai Penn Scheme aim to empower girls?", a: "By providing financial assistance for higher education, it aims to empower girls, make them financially independent, and ensure they marry at an appropriate age." },
+            { q: "Does this scheme aim to increase the enrollment of girl students in higher education?", a: "Yes, it seeks to increase the enrollment of girl students in government institutions for higher education." },
+            { q: "How does the Pudhumai Penn scheme promote gender balance in schools?", a: "It is designed to enhance higher education among girls, promote economic and social development, and improve gender balance in schools." },
+            { q: "What financial support do eligible girl students receive under the Pudhumai Penn Scheme?", a: "An INR 1000 grant is disbursed directly into the bank accounts of eligible girls monthly." },
+            { q: "How is the monthly financial aid disbursed for the Pudhumai Penn Scheme?", a: "The amount is directly transferred to the girl students' bank accounts by the concerned department." },
+            { q: "How many female students does the Pudhumai Penn Scheme aim to benefit annually?", a: "The scheme aims to benefit approximately 6 lakh female students annually." },
+            { q: "What is the total budget sanctioned by the government for the Pudhumai Penn Scheme?", a: "The state government has sanctioned a financial budget of Rs. 698 crore for this initiative." },
+            { q: "Will debit cards be distributed to beneficiaries of the Pudhumai Penn Scheme?", a: "Yes, 613 debit cards will be distributed to eligible beneficiaries to facilitate the receipt of the funds." },
+            { q: "How long does the financial assistance from the Pudhumai Penn Scheme continue?", a: "The financial assistance continues until the completion of their first higher degree course." },
+            { q: "What can the monthly financial support from the Pudhumai Penn Scheme be used for?", a: "The monthly financial support can be utilized for various educational needs such as books, uniforms, and transportation." },
+            { q: "How does the Pudhumai Penn scheme help prevent girls from dropping out of higher education?", a: "By addressing economic challenges, the scheme aims to reduce the dropout rate after higher secondary education, enabling more girls to continue their studies." },
+            { q: "How does the Pudhumai Penn scheme contribute to the socio-economic empowerment of women?", a: "It helps them become value-added members of society and active constituents of the workforce." },
+            { q: "Does the Pudhumai Penn scheme encourage girls to participate more in public life?", a: "Yes, it encourages girls to become more active participants in public life, broadens their career prospects, and fosters greater involvement in society." },
+            { q: "Do I need to be a citizen of Tamil Nadu to be eligible for the Pudhumai Penn Scheme?", a: "Yes, the applicant must be a female citizen of Tamil Nadu." },
+            { q: "Does my daughter need to be enrolled in a government institution to be eligible for the Pudhumai Penn Scheme?", a: "Yes, the beneficiary must be an enrolled student in a state government school or higher education institution." },
+            { q: "What class should my daughter be studying in to be eligible for the Pudhumai Penn Scheme?", a: "The applicant must be studying from Class 6 to Class 12." },
+            { q: "My daughter is already in college. Is she eligible for the Pudhumai Penn Scheme?", a: "Yes, she must have enrolled in a government school or institution for higher studies before submitting the application form." },
+            { q: "Can more than one female student from my family receive assistance under the Pudhumai Penn Scheme?", a: "Yes, assistance can be provided to any number of female students in a family who are pursuing higher education from recognized institutions, colleges, or universities." },
+            { q: "If my daughter pursues multiple higher education courses, will she receive assistance for all of them under Pudhumai Penn?", a: "No, assistance is provided for only one course of higher education pursued by the student." },
+            { q: "Are there income criteria considered for the Pudhumai Penn Scheme?", a: "Yes, income criteria are also considered to prioritize those in actual need of financial support." },
+            { q: "What identity proof is required for the Pudhumai Penn Scheme?", a: "Identity Proof such as Aadhaar Card or College ID is required." },
+            { q: "What proof of address do I need for the Pudhumai Penn Scheme application?", a: "Proof of Address (Domicile) is required." },
+            { q: "Do I need a passport-size photo for the Pudhumai Penn Scheme application?", a: "Yes, a Passport Size Photo is required." },
+            { q: "What bank details are needed for the Pudhumai Penn Scheme?", a: "Bank Details (Passbook Photocopy) are required." },
+            { q: "Is an income certificate required for the Pudhumai Penn Scheme?", a: "Yes, an Income Certificate is required." },
+            { q: "What educational documents are needed for the Pudhumai Penn Scheme?", a: "Educational Certificates and details, along with a valid school enrollment certificate, are required." },
+            { q: "Are there any family income-related documents required for the Pudhumai Penn Scheme?", a: "Yes, any relevant family income-related documents are required." },
+            { q: "Do my parents' Aadhaar cards and mobile numbers need to be provided for the Pudhumai Penn Scheme?", a: "Yes, Parents' Aadhar Card and Parent's Mobile number are required." },
+            { q: "Is my student ID card required for the Pudhumai Penn Scheme application?", a: "Yes, Student's ID Card is required." },
+            { q: "Do I need a Transfer Certificate for higher study for the Pudhumai Penn Scheme?", a: "Yes, a Transfer Certificate for higher study is required." },
+            { q: "How is the application process for the Pudhumai Penn Scheme primarily conducted?", a: "The application process is primarily conducted through the students' respective schools, colleges, or institutions." },
+            { q: "Can I apply for the Pudhumai Penn Scheme through external channels or agents?", a: "No, students cannot apply through any other external channels; the process is managed through educational institutions." },
+            { q: "Were there registration camps organized for the Pudhumai Penn Scheme?", a: "Yes, the government organized registration camps for female students up to November 11, 2022, at their colleges or institutes." },
+            { q: "What should I do if I missed the registration camp for the Pudhumai Penn Scheme?", a: "Students who missed the registration camp can still apply by contacting the principal of their school or college." },
+            { q: "How do I apply online for the Pudhumai Penn Scheme?", a: "Visit the official website (https://www.pudhumaipenn.tn.gov.in/), click on the ‘Institutes/College’ tab, log in using the username and password issued by your institution/college (with principal's assistance), fill details, attach documents, and submit." },
+            { q: "How can I check the status of my Pudhumai Penn Scheme application after submitting it?", a: "After submitting the application, its status can be checked through the official portal using the acknowledgment or reference number received." },
+            { q: "What is the main purpose of the Naan Mudhalvan Scheme?", a: "It is an initiative by the Tamil Nadu government focused on empowering youth through skill development and education to enhance their employability." },
+            { q: "Does the Naan Mudhalvan Scheme focus on practical skills?", a: "Yes, the scheme emphasizes imparting practical skills directly applicable in the workplace." },
+            { q: "How does the Naan Mudhalvan Scheme ensure its training is relevant to market needs?", a: "It involves collaborations with various industries to ensure that the training provided is current and relevant to market needs." },
+            { q: "What kind of courses does the Naan Mudhalvan Scheme offer?", a: "The scheme offers a broad spectrum of training programs, covering both technical and soft skills." },
+            { q: "What is the main benefit for participants of the Naan Mudhalvan Scheme?", a: "Participants gain enhanced employability due to acquiring in-demand skills." },
+            { q: "How does the Naan Mudhalvan Scheme contribute to Tamil Nadu's economy?", a: "By developing a skilled workforce, the scheme contributes to the overall economic development of Tamil Nadu." },
+            { q: "Does the Naan Mudhalvan Scheme also focus on personal growth?", a: "Yes, beyond professional skills, the scheme also aims at personal development, fostering confidence and leadership qualities in individuals." },
+            { q: "What is the age limit for applicants to the Naan Mudhalvan Scheme?", a: "Candidates generally need to be between 18 to 35 years old." },
+            { q: "What is the minimum educational qualification required for the Naan Mudhalvan Scheme?", a: "A minimum educational qualification, such as a high school diploma or its equivalent, is required." },
+            { q: "Do I need to be a resident of Tamil Nadu to apply for the Naan Mudhalvan Scheme?", a: "Yes, applicants must be residents of Tamil Nadu." },
+            { q: "What types of technical skills are offered under the Naan Mudhalvan Skill Enhancement Program?", a: "Technical skills include IT & Software (programming, data science, cybersecurity) and Engineering (mechanical, electrical, and civil domains)." },
+            { q: "What kind of soft skills training is provided by the Naan Mudhalvan Scheme?", a: "Soft Skills training focuses on English fluency, business writing, leadership, management, decision-making, teamwork, and confidence building." },
+            { q: "Are there vocational training courses available under the Naan Mudhalvan Scheme?", a: "Yes, vocational training is offered in trades like carpentry, electrical, plumbing, and healthcare roles like nursing assistants and lab technicians." },
+            { q: "How can I apply online for the Naan Mudhalvan Scheme?", a: "Visit the official portal (https://www.naanmudhalvan.tn.gov.in/), register, browse courses, select one, complete the application form, upload documents, and await confirmation." },
+            { q: "Is there an application fee for the Naan Mudhalvan Scheme courses?", a: "No, there is no application fee; courses are either free or subsidized." },
+            { q: "If I am a graduate or diploma holder, can I enroll in advanced modules under the Naan Mudhalvan Scheme?", a: "Yes, graduates and diploma holders are eligible to enroll in advanced modules." },
+            { q: "What is the typical duration of courses offered by the Naan Mudhalvan Scheme?", a: "Course durations vary, ranging from 3 months for short-term programs to 12 months for diploma programs." },
+            { q: "Where can I find more information or contact support for the Naan Mudhalvan Scheme?", a: "You can visit the Official Website, view the All Courses List, check the FAQ Section, or access the Contact Support pages, all linked from the official portal." },
+            { q: "What is the main purpose of the Naan Mudhalvan UPSC Prelims Scholarship Scheme?", a: "It is an initiative by the Government of Tamil Nadu to support economically disadvantaged UPSC Civil Services aspirants." },
+            { q: "Which body implements the Naan Mudhalvan UPSC Scholarship Scheme?", a: "The Tamil Nadu Skill Development Corporation (TNSDC) is the implementing body." },
+            { q: "How many UPSC aspirants does this scholarship aim to support?", a: "The scholarship aims to support 1,000 economically disadvantaged UPSC aspirants from Tamil Nadu." },
+            { q: "What financial assistance will I receive if I am eligible for the Naan Mudhalvan UPSC Scholarship?", a: "Eligible candidates will receive a monthly stipend of ₹7,500 for 10 months, totaling ₹75,000." },
+            { q: "How will the financial assistance for the Naan Mudhalvan UPSC Scholarship be disbursed?", a: "This amount is disbursed through Direct Benefit Transfer (DBT) to the beneficiary’s bank account." },
+            { q: "What is the application deadline for the Naan Mudhalvan UPSC Scholarship Scheme 2025?", a: "The last date to apply online for the scholarship is July 10, 2025." },
+            { q: "Where can I apply online for the Naan Mudhalvan UPSC Scholarship Scheme?", a: "Interested candidates can apply online through the official portal: https://portal.naanmudhalvan.tn.gov.in/prelims_registration/." },
+            { q: "Do I need to be a permanent resident of Tamil Nadu to be eligible for the Naan Mudhalvan UPSC Scholarship?", a: "Yes, applicants must be a permanent resident of Tamil Nadu." },
+            { q: "What educational qualification is required for the Naan Mudhalvan UPSC Scholarship?", a: "Candidates must hold a bachelor’s degree from any recognized Indian university." },
+            { q: "What are the age limits for freshers applying for the Naan Mudhalvan UPSC Scholarship (as of August 1, 2024)?", a: "For freshers, the minimum age is 21 years, and the maximum age is 22 years." },
+            { q: "What are the age limits for SC/ST/SC(A) regular candidates for the Naan Mudhalvan UPSC Scholarship?", a: "For SC/ST/SC(A) regular candidates, the minimum age is 21 years, and the maximum age is up to 37 years." },
+            { q: "What are the age limits for Differently Abled (All Communities) regular candidates for the Naan Mudhalvan UPSC Scholarship?", a: "For Differently Abled (All Communities) regular candidates, the minimum age is 21 years, and the maximum age is up to 42 years." },
+            { q: "What are the age limits for BC/BC(M)/MBC/DNC regular candidates for the Naan Mudhalvan UPSC Scholarship?", a: "For BC/BC(M)/MBC/DNC regular candidates, the minimum age is 21 years, and the maximum age is up to 35 years." },
+            { q: "What are the age limits for General category regular candidates for the Naan Mudhalvan UPSC Scholarship?", a: "For General category regular candidates, the minimum age is 21 years, and the maximum age is up to 32 years." },
+            { q: "If I received this scholarship in 2023–24 or 2024–25, can I apply again for the Naan Mudhalvan UPSC Scholarship 2025?", a: "No, candidates who previously received this scholarship in 2023–24 or 2024–25 are ineligible." },
+            { q: "How are candidates selected for the Naan Mudhalvan UPSC Scholarship?", a: "Selection is based on performance in the Naan Mudhalvan UPSC Prelims Scholarship Exam." },
+            { q: "When is the Naan Mudhalvan UPSC Prelims Scholarship Exam scheduled for 2025?", a: "The exam is scheduled for July 26, 2025, from 10:00 AM to 12:00 PM." },
+            { q: "What is the format of the Naan Mudhalvan UPSC Scholarship Exam?", a: "The exam is OMR-based (Offline)." },
+            { q: "How many questions are there in the Naan Mudhalvan UPSC Scholarship Exam, and what subjects do they cover?", a: "There are 100 questions (90 General Studies + 10 CSAT)." },
+            { q: "What is the total marks for the Naan Mudhalvan UPSC Scholarship Exam?", a: "Each question carries 2 marks, totaling 200 marks." },
+            { q: "What is the duration of the Naan Mudhalvan UPSC Scholarship Exam?", a: "The duration is 2 hours." },
+            { q: "What is the medium of the Naan Mudhalvan UPSC Scholarship Exam?", a: "The medium is English." },
+            { q: "Is there negative marking in the Naan Mudhalvan UPSC Scholarship Exam?", a: "Yes, there is a negative marking of 1/3 mark deducted for each wrong answer (0.66 marks per incorrect answer)." },
+            { q: "Do top scorers in the Naan Mudhalvan UPSC Scholarship Exam get any additional benefits?", a: "Yes, top scorers may qualify for free coaching at centers such as the All India Civil Services Coaching Centre (AICSCC) in Chennai and Anna Centenary Civil Services Coaching Academies (ACCSCA) in Coimbatore and Madurai." },
+            { q: "What kind of coaching programs are offered at these centers for UPSC aspirants?", a: "These centers offer both residential and part-time coaching programs." },
+            { q: "Is the application process for the Naan Mudhalvan UPSC Scholarship entirely online?", a: "Yes, the application process is entirely online." },
+            { q: "What documents do I need to have ready for online registration for the Naan Mudhalvan UPSC Scholarship?", a: "You need your Bachelor’s degree certificate or final year mark sheet, a recent passport-size photograph, a scanned signature, proof of residence (e.g., nativity certificate or Aadhaar with Tamil Nadu address), a community certificate (if applicable), and an income certificate (if applicable)." },
+            { q: "Can I choose my examination center for the Naan Mudhalvan UPSC Scholarship Exam?", a: "Yes, candidates can choose their preferred examination center from the available options across Tamil Nadu." },
+            { q: "Are there reservations for different categories in the Naan Mudhalvan UPSC Scholarship Scheme?", a: "Yes, specific percentages of seats are reserved for different categories." },
+            { q: "How many seats are reserved for BC category candidates in the Naan Mudhalvan UPSC Scholarship?", a: "26.5% (265 seats) are reserved for BC." },
+            { q: "How many seats are reserved for BC(M) category candidates in the Naan Mudhalvan UPSC Scholarship?", a: "3.5% (35 seats) are reserved for BC(M)." },
+            { q: "How many seats are reserved for MBC/DNC category candidates in the Naan Mudhalvan UPSC Scholarship?", a: "20% (200 seats) are reserved for MBC/DNC." },
+            { q: "How many seats are reserved for SC category candidates in the Naan Mudhalvan UPSC Scholarship?", a: "15% (150 seats) are reserved for SC." },
+            { q: "How many seats are reserved for SC(A) category candidates in the Naan Mudhalvan UPSC Scholarship?", a: "3% (30 seats) are reserved for SC(A)." },
+            { q: "How many seats are reserved for ST category candidates in the Naan Mudhalvan UPSC Scholarship?", a: "1% (10 seats) are reserved for ST." },
+            { q: "How many seats are available for the General (OC) category in the Naan Mudhalvan UPSC Scholarship?", a: "The General (OC) category has 310 seats." },
+            { q: "Are there reservations for persons with disabilities in the Naan Mudhalvan UPSC Scholarship?", a: "Yes, 4% of seats are reserved for persons with disabilities within each category." },
+            { q: "Who can I contact for inquiries about the Naan Mudhalvan UPSC Scholarship Scheme?", a: "You can contact the scheme support at Phone: 9043710214 / 9043710211 (available from 10:00 AM – 05:45 PM) or via Email at prelims.tn@naanmudhalvan.in." },
+            { q: "What is the main aim of DDU-GKY in Tamil Nadu?", a: "The main aim of DDU-GKY is to transform Tamil Nadu into a skilled state by 2023 by skilling rural poor youth, thereby enhancing their employability." },
+            { q: "When did TNCDW start implementing DDU-GKY?", a: "TNCDW has been implementing DDU-GKY since 2014-15." },
+            { q: "How is DDU-GKY funded?", a: "The scheme is jointly funded by the Centre and State Government in a 60:40 ratio." },
+            { q: "How is DDU-GKY implemented?", a: "It is implemented by partnering with Public and Private Institutions that are registered with the Ministry of Rural Development (MoRD), Government of India." },
+            { q: "Is DDU-GKY a placement-linked program?", a: "Yes, it is a placement-linked and market-led program." },
+            { q: "Is there a mandatory placement rate for trained candidates under DDU-GKY?", a: "Yes, there is a mandatory placement rate of 70% for trained candidates." },
+            { q: "What is the typical duration of courses under DDU-GKY?", a: "Course durations range from 3 to 12 months, depending on the job role and skill requirements." },
+            { q: "Are residential trainings provided under DDU-GKY?", a: "Yes, residential trainings are provided." },
+            { q: "Who are the eligible beneficiaries for DDU-GKY?", a: "Eligible beneficiaries are rural youth from poor households aged 18 to 35 years." },
+            { q: "Is the age limit different for women, PVTGs, or widows under DDU-GKY?", a: "Yes, an upper age limit of 45 years applies to women, Particularly Vulnerable Tribal Groups (PVTGs), and widows." },
+            { q: "Does DDU-GKY ensure social inclusion for specific categories?", a: "Yes, it has mandatory coverage for Scheduled Castes/Scheduled Tribes (50%), Minorities (15%), Differently-abled individuals (3%), and Women (33%)." },
+            { q: "How are mobilization and community-based monitoring facilitated under DDU-GKY?", a: "Mobilization and community-based monitoring are facilitated by field-level functionaries." },
+            { q: "Is counseling provided to parents during the mobilization phase of DDU-GKY?", a: "Yes, counselling for parents is provided during the mobilization phase." },
+            { q: "What do the training modules in DDU-GKY include?", a: "Training modules encompass both domain curriculum specific to the trade and non-domain areas such as spoken English, computer basics, soft skills, and On-the-Job Training (OJT)." },
+            { q: "Who awards certificates upon completion of DDU-GKY training?", a: "Certificates are awarded by Government agencies, specifically the National Council for Vocational Training (NCVT) and Sector Skill Councils (SSC), upon completion of training and assessment." },
+            { q: "Is placement ensured for candidates trained under DDU-GKY?", a: "Yes, placement is ensured for trained candidates." },
+            { q: "What kind of post-placement support is provided by DDU-GKY?", a: "The scheme includes inbuilt Post-placement Support, Career progression assistance, and Migration support centers." },
+            { q: "Does DDU-GKY facilitate foreign placements?", a: "Yes, DDU-GKY facilitates both domestic and foreign placements." },
+            { q: "How long is monitoring and facilitation provided after placement under DDU-GKY?", a: "One year of monitoring and facilitation is provided after placement." },
+            { q: "What are the main objectives of the Chief Minister’s Girl Child Protection Scheme?", a: "Its core objectives are to improve girls' education, exterminate female infanticide, limit male child preference, and prevent gender discrimination by empowering and protecting the rights of girl children." },
+            { q: "What are the benefits for a family with one girl child under this scheme?", a: "For a family with one girl child, an amount of Rs. 50,000/- is deposited as a fixed deposit in the name of the girl child with the Tamil Nadu Power Finance and Infrastructure Development Corporation Limited." },
+            { q: "What are the benefits for a family with two girl children only under this scheme?", a: "For a family with two girl children only, an amount of Rs. 25,000/- is deposited in the names of each of the two girl children." },
+            { q: "How does this scheme contribute to gender equality?", a: "By empowering and protecting the rights of girl children through financial incentives and educational encouragement, the scheme directly addresses gender discrimination and the historical preference for male children, thereby promoting greater gender equality within families and society." },
+            { q: "What is the main objective of the Marriage Assistance Schemes?", a: "The objective is to help poor parents and encourage them to educate their daughters until the right age, and to address problems associated with bringing up girl children and their marriage expenses." },
+            { q: "What benefits are provided under these marriage assistance schemes?", a: "The Government provides an 8-gram, 22-carat gold coin for making \"Thirumangalyam\" (a traditional wedding necklace) along with cash assistance." },
+            { q: "How much cash assistance is provided for non-graduate girls under these schemes?", a: "For non-graduate girls, the cash assistance provided is Rs. 25,000/-." },
+            { q: "How much cash assistance is provided for graduate girls under these schemes?", a: "For graduate girls, the cash assistance provided is Rs. 50,000/-." },
+            { q: "Which specific groups are covered by these marriage assistance schemes?", a: "These schemes are designed to cover various specific groups, including orphan girls, inter-caste marriages, widow’s daughters' marriages, and widow-remarriages." },
+            { q: "What are the names of the specific Marriage Assistance Schemes?", a: "The specific schemes include the Moovalur Ramamirtham Ammaiyar Ninaivu Marriage Assistance Scheme, Dr. Dharmambal Ammaiyar Ninaivu Widow Remarriage Assistance Scheme, E.V.R. Maniammaiyar Ninaivu Marriage Assistance Scheme for daughters of poor widows, Annai Therasa Ninaivu Marriage Assistance Scheme for orphan girls, and Dr. Muthulakshmi Reddy Ninaivu Inter-Caste Marriage Assistance Scheme." },
+            { q: "What is the purpose of Government Working Women Hostels?", a: "These hostels aim to assist young women who move to urban areas for employment and face high living costs due to rising prices and rentals. These hostels help women from poor and middle-class families manage financially with their meager incomes." },
+            { q: "Where is a Government Working Women Hostel located in Madurai?", a: "In Madurai, a Government Working Women Hostel is located at Masaththanar Kalayana Mandam, Jampuropuram Market, Goripalayam." },
+            { q: "Who are the primary beneficiaries of these hostels?", a: "Working women and students are the primary beneficiaries of these safe and affordable accommodation facilities." },
+            { q: "What is the Innuyir Kappom – Nammai Kaakkum 48 scheme?", a: "This scheme provides free emergency medical care for accident victims during the crucial first 48 hours following an incident." },
+            { q: "What is Makkalai Thedi Maruthuvam?", a: "Makkalai Thedi Maruthuvam is an initiative that delivers doorstep healthcare services, particularly benefiting the elderly and individuals managing chronic illnesses." },
+            { q: "What is the TN Nutritional Allowance Scheme?", a: "This program provides targeted nutritional support specifically to lactating mothers and children." },
+            { q: "What is Agal Vilakku Thittam?", a: "Agal Vilakku Thittam is an initiative that focuses on improving rural women's health and empowerment." },
+            { q: "What is the Chief Minister’s Breakfast Scheme?", a: "This scheme offers free breakfast to primary school students, serving the dual purpose of combating malnutrition and encouraging consistent school attendance." },
+            { q: "What is Pen Kulandhai Kappom, Karpippom?", a: "This program specifically focuses on the protection and education of girl children." },
+            { q: "What is the Cradle Baby Scheme, and what is its objective?", a: "The Cradle Baby Scheme aims to eradicate female infanticide and save girl children from death." },
+            { q: "When was the Cradle Baby Scheme introduced in Madurai District?", a: "It was introduced in Madurai District in 2001." },
+            { q: "How does the Cradle Baby Scheme work to protect babies?", a: "Cradles are placed in Reception Centers in Rajaji Hospital to protect babies, who are then handed over to recognized Adoption Agencies for adoption." },
+            { q: "What is the purpose of Child Adoption Regulations?", a: "Adoption is viewed as the best way for rehabilitation for orphan, abandoned, and surrendered children, and as the best alternative for children without parental care." },
+            { q: "What is the legal framework for child adoption in India?", a: "The Adoption Regulations, 2017, framed by the Central Adoption Resource Authority (CARA) under section 68(c) of the Juvenile Justice (Care and Protection of Children) Act, 2015, are discussed." },
+            { q: "What are the main objectives of the Integrated Child Development Services Scheme (ICDS)?", a: "ICDS aims to improve the holistic development of children (physical, mental, language, and social development), enhance the nutritional and health status of children from birth to 6 years, and improve mothers' natural child-rearing practices by providing nutritional and health awareness programs." },
+            { q: "Who are the beneficiaries of ICDS?", a: "The beneficiaries of ICDS include children aged 0–6 years, pregnant women, lactating mothers, and adolescent girls." },
+            { q: "What services does ICDS provide for early childhood education?", a: "ICDS provides Early Childhood and Education Information, including preschool education." },
+            { q: "Does ICDS provide food for children?", a: "Yes, it provides Weaning Food / Noon meal (Weaning food issued through Home Ration; Noon Meal Programme)." },
+            { q: "Does ICDS offer advice on child care and food delivery methods?", a: "Yes, it provides care for children and young children, food delivery methods, and advice." },
+            { q: "Does ICDS offer counseling for pregnant women?", a: "Yes, it provides pregnancy maintenance and counseling." },
+            { q: "Does ICDS educate on care, nutrition, cleanliness, and health?", a: "Yes, it provides education on Care, Nutrition, Cleanliness, and Health." },
+            { q: "How does ICDS help with underweight children?", a: "It focuses on maintaining underweight children in society." },
+            { q: "How does ICDS coordinate with the Health Department for vaccinations?", a: "ICDS coordinates with the Health Department for the provision of vaccination and micronutrients." },
+            { q: "Does ICDS facilitate medical checkups and referrals?", a: "Yes, it coordinates for Medical Checkup and Medical Referral services." },
+            { q: "Does ICDS conduct awareness activities?", a: "Yes, it coordinates Information, Education, Activities Contact Camp, and Actions for Awareness of Main activities." },
+            { q: "How can I contact ICDS in Madurai District?", a: "The District Programme Office, Integrated Child Development Services Scheme, 3rd Floor, Collectorate New Building, Madurai -625020. Telephone: 0452-2533217, Email: d623mdu@gmail.com. More details are available at http://icds.tn.nic.in." },
+            { q: "When was the National Nutrition Mission (NNM) approved for Tamil Nadu?", a: "It was approved by the Government of India for Ariyalur, Dindigul, Nilgiris, Villupuram, and Chennai districts in Tamil Nadu for 2017-2018." },
+            { q: "Will all districts in Tamil Nadu be covered by NNM?", a: "Yes, remaining districts will be covered in a phased manner during 2018-2019 and 2019-2020." },
+            { q: "What are the goals of NNM regarding stunting in children (0-6 years)?", a: "To prevent and reduce stunting in children (0-6 yrs) by 6% (2% per year)." },
+            { q: "What are the goals of NNM regarding under-nutrition (underweight) in children (0-6 years)?", a: "To prevent & reduce under-nutrition (underweight) in children (0-6 years) by 6% (2% per year)." },
+            { q: "What are the goals of NNM regarding anaemia among young children (6-59 months)?", a: "To reduce the prevalence of anaemia among young children (6-59 months) by 9% (3% per year)." },
+            { q: "What are the goals of NNM regarding anaemia among Women and Adolescent Girls (15-49 years)?", a: "To reduce the prevalence of anaemia among Women and Adolescent Girls (15-49 yrs) by 9% (3% per year)." },
+            { q: "What are the goals of NNM regarding Low Birth Weight (LBW)?", a: "To reduce Low Birth Weight (LBW) by 6% (2% per year)." },
+            { q: "Who is responsible for monitoring NNM implementation at the district level?", a: "District Collectors monitor preparatory activities and ensure timely implementation of scheme components." },
+            { q: "What infrastructure support is provided under NNM by the Tamil Nadu Government?", a: "The Tamil Nadu Government has undertaken the construction of new Anganwadi Centres, baby-friendly toilets, and the provision of drinking water facilities." },
+            { q: "How many Anganwadi Centres were taken up for construction during 2016-2017 and 2017-2018 under NNM?", a: "2001 Anganwadi Centres were taken up for construction." },
+            { q: "What challenges do third genders face that the Social Welfare Department addresses?", a: "The department addresses challenges including familial rejection, social discrimination, marginalization, harassment, and lack of job security. Many are forced to leave their families and discontinue education, often lacking essential identity documents." },
+            { q: "What economic activities does the department support for third genders?", a: "The department supports various economic activities such as provision stores, rearing of milk animals, canteens, production units for soap, napkins, and milk products, plying passenger autos and load autos, and business activities related to cloth, coir, and rice." },
+            { q: "What is the purpose of the PROHIBITION OF CHILD MARRIAGE ACT?", a: "It prohibits and prevents child marriages." },
+            { q: "Who are appointed as Child Marriage Prohibition Officers under the Child Marriage Act?", a: "The District Social Welfare Officers in each district are appointed as Child Marriage Prohibition Officers." },
+            { q: "What is the objective of the PROTECTION OF WOMEN FROM DOMESTIC VIOLENCE ACT?", a: "It provides protection to women from domestic violence and offers various forms of relief." },
+            { q: "What is the aim of the SEXUAL HARASSMENT ON WOMEN AT WORKING PLACE ACT?", a: "It aims to protect women from sexual harassment at their workplaces." },
+            { q: "What does the PROHIBITION OF DOWRY HARASSMENT ACT address?", a: "It prohibits the giving or taking of dowry and penalizes related harassment." },
+            { q: "What is the purpose of the PROTECTION AND MAINTENANCE OF SENIOR CITIZENS ACT?", a: "It ensures the protection and maintenance of senior citizens by their children or relatives." },
+            { q: "Where can I find general information about Tamil Nadu Social Welfare schemes?", a: "Additional information regarding Tamil Nadu social welfare schemes can be obtained from the official website www.tnsocialwelfare.org." },
+            { q: "What should I do if my application is rejected?", a: "If an application for the Kalaignar Magalir Urimai Thogai Scheme is rejected, an SMS will be sent with the reason. Applicants can file an appeal within 30 days from the SMS receipt date through an e-sevai centre. Reapplication for rejected applicants or those who missed the initial filing also commenced on September 19, 2023, through e-sevai centres. For other schemes, it is advisable to refer to the specific scheme's guidelines or contact the relevant department directly." },
+            { q: "How can I provide feedback or register a grievance about a scheme?", a: "While not explicitly stated for all schemes, the primary channel for providing feedback or registering a grievance would be through the contact information provided for the respective departments or scheme offices, which typically includes phone numbers and email addresses." },
+            { q: "Are there any general guidelines I should follow when applying to government schemes?", a: "Yes, general guidelines include thoroughly checking eligibility criteria, keeping all required documents ready (such as Aadhaar, income certificates, and domicile proof), applying through official channels (whether online portals, designated local centers like ration shops or e-sevai centres, or educational institutions), and seeking assistance from designated support staff if needed." },
+            { q: "What is the general contact information for the Commissionerate of Social Welfare and Women Empowerment?", a: "The Commissionerate of Social Welfare is located at Lady Willingdon College Campus, Kamarajar Salai, Chennai-600005. Phone: +(91)-44-24351885, E-Mail: dswwomenwelfare@gmail.com." },
+            { q: "How can I contact the Social Welfare Department in Madurai District?", a: "The District Social Welfare and Women Empowerment Office in Madurai is located on the 3rd Floor, Collectorate New Building, Madurai – 625020. Telephone: 0452-2580259, Mail ID: dswomadurai@gmail.com." },
+            { q: "How can I contact the Tamil Nadu State Rural Livelihoods Mission (Mahalir Thittam) in Nilgiris?", a: "For Nilgiris district, the contact is 1B Block, Additional Collectorate Building, Finger Post, Udhagai, The Nilgiris. Telephone No: 0423-2444430, Mobile No: 9444094314." },
+            { q: "How can I contact the Project Director, Mahalir Thittam/TNSRLM in Kancheepuram?", a: "The Project Director, Mahalir Thitttam/TNSRLM, in Kancheepuram can be reached at Old DRDA Building, Collectorate Campus, Kancheepuram – 631 502. Office phone: 044-27236348, Email: dpiu_kpm@yahoo.com." },
+            { q: "How can I contact the Naan Mudhalvan UPSC Scholarship Scheme support?", a: "For inquiries specific to the Naan Mudhalvan UPSC Scholarship Scheme, you can call 9043710214 or 9043710211 (available 10:00 AM – 05:45 PM) or send an email to prelims.tn@naanmudhalvan.in." },
+            { q: "How can I contact the Integrated Child Development Services Scheme (ICDS) in Madurai?", a: "The District Programme Office, Integrated Child Development Services Scheme, 3rd Floor, Collectorate New Building, Madurai -625020. You can contact them by telephone at 0452-2533217 or via email at d623mdu@gmail.com." }
+        ];
+
+        const chatBody = document.getElementById('chat-body');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const stopButton = document.getElementById('stop-button');
+        const recordButton = document.getElementById('record-button'); // New button reference
+
+        // Function to add a message to the chat display
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', sender);
+            messageDiv.textContent = text;
+            chatBody.appendChild(messageDiv);
+            chatBody.scrollTop = chatBody.scrollHeight; // Scroll to bottom
+        }
+
+        // Function to normalize text for comparison
+        function normalizeText(text) {
+            return text.toLowerCase().replace(/[^\w\s]/g, '').replace(/\s+/g, ' ').trim();
+        }
+
+        // Function to find the best answer
+        function findAnswer(question) {
+            const normalizedQuestion = normalizeText(question);
+            let bestMatch = null;
+            let highestScore = 0;
+
+            for (const item of qnaData) {
+                const normalizedQ = normalizeText(item.q);
+                let score = 0;
+
+                // Simple keyword matching (can be improved with more advanced NLP)
+                const questionWords = normalizedQuestion.split(' ');
+                const qnaWords = normalizedQ.split(' ');
+
+                for (const word of questionWords) {
+                    if (qnaWords.includes(word)) {
+                        score++;
+                    }
+                }
+
+                // Prioritize exact matches or very close matches
+                if (normalizedQ === normalizedQuestion) {
+                    score += 100; // High score for exact match
+                } else if (normalizedQ.includes(normalizedQuestion) || normalizedQuestion.includes(normalizedQ)) {
+                    score += 50; // Bonus for substring match
+                }
+
+                if (score > highestScore) {
+                    highestScore = score;
+                    bestMatch = item.a;
+                }
+            }
+
+            if (highestScore > 0) { // A threshold can be set here
+                return bestMatch;
+            }
+            return "I'm sorry, I couldn't find an answer to that specific question in my knowledge base. Please try rephrasing or asking about a different scheme.";
+        }
+
+        // Function to speak the text
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                // Cancel any ongoing speech
+                window.speechSynthesis.cancel();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                // Optional: Set voice, pitch, rate
+                // const voices = window.speechSynthesis.getVoices();
+                // utterance.voice = voices.find(voice => voice.lang === 'en-IN'); // Try to find an Indian English voice
+                utterance.pitch = 1;
+                utterance.rate = 1;
+
+                window.speechSynthesis.speak(utterance);
+            } else {
+                console.warn("Speech Synthesis API not supported in this browser.");
+            }
+        }
+
+        // --- Speech Recognition Logic ---
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isRecording = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false; // We want one question at a time
+            recognition.interimResults = true; // Show results as user speaks
+            recognition.lang = 'en-IN'; // Set language to Indian English for better accuracy
+
+            recognition.onstart = () => {
+                isRecording = true;
+                recordButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                                        </svg> Recording...`;
+                recordButton.classList.remove('bg-green-600', 'hover:bg-green-700');
+                recordButton.classList.add('bg-red-500', 'hover:bg-red-600');
+                userInput.placeholder = 'Listening... Speak your question.';
+                userInput.disabled = true; // Disable typing while recording
+                sendButton.disabled = true;
+            };
+
+            recognition.onresult = (event) => {
+                let interimTranscript = '';
+                let finalTranscript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript;
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+                userInput.value = finalTranscript || interimTranscript; // Display final or interim
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+                if (event.error === 'no-speech') {
+                    addMessage("No speech detected. Please try again.", 'assistant');
+                } else if (event.error === 'not-allowed') {
+                    addMessage("Microphone access denied. Please enable it in your browser settings.", 'assistant');
+                } else {
+                    addMessage(`Error during speech recognition: ${event.error}`, 'assistant');
+                }
+                resetRecognitionState();
+            };
+
+            recognition.onend = () => {
+                // If recording stopped, and there's a final transcript, process it
+                if (isRecording) { // Ensure it wasn't manually stopped by user
+                    if (userInput.value.trim() !== '') {
+                        sendButton.click(); // Automatically process the question
+                    }
+                }
+                resetRecognitionState();
+            };
+
+            recordButton.addEventListener('click', () => {
+                if (isRecording) {
+                    recognition.stop();
+                } else {
+                    try {
+                        recognition.start();
+                    } catch (e) {
+                        console.error("Error starting recognition:", e);
+                        addMessage("Could not start microphone. Please ensure it's connected and access is granted.", 'assistant');
+                        resetRecognitionState();
+                    }
+                }
+            });
+        } else {
+            recordButton.style.display = 'none'; // Hide button if API not supported
+            addMessage("Your browser does not support Web Speech Recognition API for voice input.", 'assistant');
+        }
+
+        function resetRecognitionState() {
+            isRecording = false;
+            recordButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0 5 5 0 01-5 5 1 1 0 00-1 1v1a1 1 0 102 0v-1z" clip-rule="evenodd" />
+                                        <path fill-rule="evenodd" d="M11 15.059V17a1 1 0 11-2 0v-1.941A8.001 8.001 0 003 8a1 1 0 10-2 0 10 10 0 0110 9.959V18a1 1 0 102 0v-2.941A8.001 8.00078 0 0019 8a1 1 0 10-2 0 5 5 0 01-5 5H9a5 5 0 01-5-5 1 1 0 10-2 0 10 10 0 0010 7.059z" clip-rule="evenodd" />
+                                    </svg> Record`;
+            recordButton.classList.remove('bg-red-500', 'hover:bg-red-600');
+            recordButton.classList.add('bg-green-600', 'hover:bg-green-700');
+            userInput.placeholder = 'Type or speak your question here...';
+            userInput.disabled = false;
+            sendButton.disabled = false;
+        }
+
+        // Event listener for the Send button
+        sendButton.addEventListener('click', () => {
+            const question = userInput.value.trim();
+            if (question) {
+                addMessage(question, 'user');
+                userInput.value = ''; // Clear input
+
+                const answer = findAnswer(question);
+                addMessage(answer, 'assistant');
+                speakText(answer);
+            }
+        });
+
+        // Event listener for Enter key in the input field
+        userInput.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') {
+                sendButton.click(); // Simulate click on send button
+            }
+        });
+
+        // Event listener for the Stop button (for speech output)
+        stopButton.addEventListener('click', () => {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop all speech
+            }
+        });
+
+        // Initial welcome message (already in HTML, but can be spoken too)
+        // speakText("Hello! I'm your assistant for Tamil Nadu Women Empowerment Schemes. How can I help you today?");
+    </script>
+</body>
+</html>
