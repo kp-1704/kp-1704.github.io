@@ -1,595 +1,958 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TN Schemes Voice Assistant</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f0f2f5;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-            box-sizing: border-box;
-        }
-        .container {
-            background-color: #ffffff;
-            border-radius: 1.5rem; /* rounded-3xl */
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* shadow-xl */
-            max-width: 800px;
-            width: 100%;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            min-height: 600px;
-        }
-        .chat-header {
-            background-color: #4f46e5; /* indigo-600 */
-            color: white;
-            padding: 1.5rem;
-            border-top-left-radius: 1.5rem;
-            border-top-right-radius: 1.5rem;
-            text-align: center;
-        }
-        .chat-body {
-            flex-grow: 1;
-            padding: 1.5rem;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            background-color: #f9fafb; /* gray-50 */
-        }
-        .message {
-            max-width: 80%;
-            padding: 0.75rem 1rem;
-            border-radius: 1rem;
-            word-wrap: break-word;
-        }
-        .message.user {
-            background-color: #dbeafe; /* blue-100 */
-            align-self: flex-end;
-            border-bottom-right-radius: 0.25rem; /* rounded-br-lg */
-        }
-        .message.assistant {
-            background-color: #e0f2fe; /* light blue for assistant */
-            align-self: flex-start;
-            border-bottom-left-radius: 0.25rem; /* rounded-bl-lg */
-        }
-        .chat-input-area {
-            display: flex;
-            padding: 1.5rem;
-            gap: 1rem;
-            border-top: 1px solid #e5e7eb; /* gray-200 */
-        }
-        .chat-input-area input {
-            flex-grow: 1;
-            padding: 0.75rem 1rem;
-            border: 1px solid #d1d5db; /* gray-300 */
-            border-radius: 0.75rem; /* rounded-xl */
-            outline: none;
-            transition: border-color 0.2s;
-        }
-        .chat-input-area input:focus {
-            border-color: #4f46e5; /* indigo-600 */
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
-        }
-        .chat-input-area button {
-            background-color: #4f46e5; /* indigo-600 */
-            color: white;
-            padding: 0.75rem 1.5rem;
-            border-radius: 0.75rem; /* rounded-xl */
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.2s, transform 0.1s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-        }
-        .chat-input-area button:hover {
-            background-color: #4338ca; /* indigo-700 */
-            transform: translateY(-1px);
-        }
-        .chat-input-area button:active {
-            transform: translateY(0);
-        }
-        .stop-button {
-            background-color: #dc2626; /* red-600 */
-        }
-        .stop-button:hover {
-            background-color: #b91c1c; /* red-700 */
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IP Audit Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e3a5f;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --danger: #ef4444;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+  }
+  .grid-bg {
+    position: fixed; inset: 0; z-index: 0;
+    background-image: 
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 2rem; position: relative; z-index: 1; }
+
+  header {
+    text-align: center;
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2.5rem;
+  }
+  .header-tag {
+    display: inline-block;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    padding: 0.3rem 1rem;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #00d4ff, #7c3aed);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+  .subtitle { color: var(--muted); font-size: 0.85rem; }
+
+  /* Tabs */
+  .tabs {
+    display: flex; gap: 0.5rem; flex-wrap: wrap;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+  .tab-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem; font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .card-header {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-icon {
+    width: 36px; height: 36px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    color: var(--text);
+  }
+  .card-subtitle { color: var(--muted); font-size: 0.75rem; }
+
+  /* Grid layouts */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+
+  /* Form elements */
+  .form-group { margin-bottom: 1rem; }
+  label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  input[type="number"], input[type="text"], select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    padding: 0.6rem 0.8rem;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  select option { background: var(--surface2); }
+
+  /* Metrics */
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .metric-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .metric-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  }
+  .metric-card.blue::before { background: var(--accent); }
+  .metric-card.purple::before { background: var(--accent2); }
+  .metric-card.green::before { background: var(--accent3); }
+  .metric-card.amber::before { background: var(--accent4); }
+  .metric-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem; font-weight: 800;
+    display: block;
+  }
+  .metric-label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* Score bars */
+  .score-row { margin-bottom: 0.75rem; }
+  .score-label { display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 0.3rem; }
+  .score-bar-bg { background: var(--surface2); border-radius: 2px; height: 6px; overflow: hidden; }
+  .score-bar { height: 100%; border-radius: 2px; transition: width 0.8s ease; }
+
+  /* Buttons */
+  .btn {
+    padding: 0.65rem 1.5rem;
+    border-radius: 4px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem; font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer; border: none;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+  .btn-secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .btn-secondary:hover { background: rgba(0,212,255,0.1); }
+  .btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  th {
+    background: var(--surface2);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.68rem;
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 0.6rem 0.75rem; border-bottom: 1px solid rgba(30,58,95,0.4); }
+  tr:hover td { background: rgba(0,212,255,0.03); }
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  .badge-green { background: rgba(16,185,129,0.15); color: var(--accent3); border: 1px solid rgba(16,185,129,0.3); }
+  .badge-amber { background: rgba(245,158,11,0.15); color: var(--accent4); border: 1px solid rgba(245,158,11,0.3); }
+  .badge-red { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+  .badge-blue { background: rgba(0,212,255,0.12); color: var(--accent); border: 1px solid rgba(0,212,255,0.3); }
+
+  /* Checklist */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex; align-items: flex-start; gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid rgba(30,58,95,0.4);
+    font-size: 0.82rem;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .check-box {
+    width: 18px; height: 18px; min-width: 18px;
+    border-radius: 3px; border: 1px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; font-size: 0.7rem;
+  }
+  .check-box.checked { background: var(--accent3); border-color: var(--accent3); color: #000; }
+  .check-text { flex: 1; }
+  .check-num { color: var(--muted); font-size: 0.7rem; min-width: 20px; }
+
+  /* Stage pills */
+  .stage-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .stage-pill {
+    padding: 0.4rem 1rem; border-radius: 20px;
+    font-size: 0.72rem; font-weight: 600;
+    border: 1px solid; cursor: default;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.05em;
+  }
+  .stage-a { color: #a78bfa; border-color: rgba(167,139,250,0.4); background: rgba(167,139,250,0.08); }
+  .stage-b { color: #34d399; border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.08); }
+  .stage-c { color: var(--accent4); border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.08); }
+  .stage-d { color: #f472b6; border-color: rgba(244,114,182,0.4); background: rgba(244,114,182,0.08); }
+  .stage-e { color: var(--accent); border-color: rgba(0,212,255,0.4); background: rgba(0,212,255,0.08); }
+
+  /* Result panel */
+  .result-panel {
+    background: linear-gradient(135deg, rgba(0,212,255,0.05), rgba(124,58,237,0.05));
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 8px; padding: 2rem;
+    text-align: center; margin-top: 1.5rem;
+  }
+  .result-score {
+    font-family: 'Syne', sans-serif;
+    font-size: 4rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .result-label { color: var(--muted); font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .result-rating {
+    font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700;
+    margin-top: 0.5rem;
+  }
+
+  /* Section divider */
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px;
+    background: var(--surface2);
+    border-radius: 2px; outline: none;
+    border: none; padding: 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--accent); cursor: pointer;
+  }
+  .range-value { text-align: right; color: var(--accent); font-size: 0.85rem; font-weight: 600; }
+
+  @media (max-width: 640px) {
+    .container { padding: 1rem; }
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="chat-header">
-            <h1 class="text-2xl font-bold">TN Schemes Voice Assistant</h1>
-            <p class="text-sm mt-1">Ask me anything about Tamil Nadu Women Empowerment Schemes!</p>
+<div class="grid-bg"></div>
+<div class="container">
+  <header>
+    <div class="header-tag">Intellectual Property Management</div>
+    <h1>IP Audit Calculator</h1>
+    <p class="subtitle">Comprehensive IP portfolio assessment across all lifecycle stages</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('overview')">Overview</button>
+    <button class="tab-btn" onclick="showTab('patents')">Patents</button>
+    <button class="tab-btn" onclick="showTab('copyright')">Copyright</button>
+    <button class="tab-btn" onclick="showTab('ipm-stages')">IPM Stages</button>
+    <button class="tab-btn" onclick="showTab('valuation')">Valuation</button>
+    <button class="tab-btn" onclick="showTab('policy')">IP Policy</button>
+    <button class="tab-btn" onclick="showTab('score')">Audit Score</button>
+  </div>
+
+  <!-- OVERVIEW TAB -->
+  <div id="tab-overview" class="tab-panel active">
+    <div class="section-label">Organisation Profile</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(0,212,255,0.1)">🏢</div>
+          <div><div class="card-title">Organisation Details</div></div>
         </div>
-        <div id="chat-body" class="chat-body">
-            <!-- Initial assistant message -->
-            <div class="message assistant">Hello! I'm your assistant for Tamil Nadu Women Empowerment Schemes. How can I help you today?</div>
+        <div class="form-group"><label>Organisation Name</label><input type="text" id="org-name" placeholder="Enter organisation name"></div>
+        <div class="form-group"><label>Audit Period (Year)</label><input type="number" id="audit-year" value="2024" min="2000" max="2030"></div>
+        <div class="form-group"><label>Sector / Industry</label>
+          <select id="sector">
+            <option>Pharmaceuticals & Biotech</option>
+            <option>Technology & Software</option>
+            <option>Manufacturing</option>
+            <option>Agriculture</option>
+            <option>Academic / Research</option>
+            <option>Healthcare</option>
+            <option>Energy</option>
+            <option>Other</option>
+          </select>
         </div>
-        <div class="chat-input-area">
-            <input type="text" id="user-input" placeholder="Type or speak your question here..." class="rounded-xl">
-            <button id="record-button" class="rounded-xl bg-green-600 hover:bg-green-700">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0 5 5 0 01-5 5 1 1 0 00-1 1v1a1 1 0 102 0v-1z" clip-rule="evenodd" />
-                    <path fill-rule="evenodd" d="M11 15.059V17a1 1 0 11-2 0v-1.941A8.001 8.001 0 003 8a1 1 0 10-2 0 10 10 0 0110 9.959V18a1 1 0 102 0v-2.941A8.001 8.00078 0 0019 8a1 1 0 10-2 0 5 5 0 01-5 5H9a5 5 0 01-5-5 1 1 0 10-2 0 10 10 0 0010 7.059z" clip-rule="evenodd" />
-                </svg>
-                Record
-            </button>
-            <button id="send-button" class="rounded-xl">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd" />
-                </svg>
-                Ask
-            </button>
-            <button id="stop-button" class="rounded-xl stop-button">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-                </svg>
-                Stop
-            </button>
+        <div class="form-group"><label>Total R&D Budget (₹ Lakhs / $)</label><input type="number" id="rd-budget" placeholder="0" min="0"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(124,58,237,0.1)">📊</div>
+          <div><div class="card-title">Portfolio Summary</div></div>
         </div>
+        <div class="form-group"><label>Total Patents Filed</label><input type="number" id="total-patents" placeholder="0" oninput="updateMetrics()"></div>
+        <div class="form-group"><label>Patents Granted</label><input type="number" id="patents-granted" placeholder="0" oninput="updateMetrics()"></div>
+        <div class="form-group"><label>Total Inventions / Ideas</label><input type="number" id="total-ideas" placeholder="0" oninput="updateMetrics()"></div>
+        <div class="form-group"><label>No. of Inventors</label><input type="number" id="num-inventors" placeholder="0" oninput="updateMetrics()"></div>
+      </div>
+    </div>
+    <div class="metric-grid" id="overview-metrics">
+      <div class="metric-card blue"><span class="metric-value" id="m-patents">0</span><span class="metric-label">Total Patents</span></div>
+      <div class="metric-card purple"><span class="metric-value" id="m-grant-rate">0%</span><span class="metric-label">Grant Rate</span></div>
+      <div class="metric-card green"><span class="metric-value" id="m-ideas">0</span><span class="metric-label">Idea Inventory</span></div>
+      <div class="metric-card amber"><span class="metric-value" id="m-inventors">0</span><span class="metric-label">Inventors</span></div>
+    </div>
+  </div>
+
+  <!-- PATENTS TAB -->
+  <div id="tab-patents" class="tab-panel">
+    <div class="section-label">Patent Portfolio Analysis (Prof. Gargate IPM Audit Framework)</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(0,212,255,0.1)">📋</div>
+          <div><div class="card-title">Section A — Applications</div><div class="card-subtitle">Filing across jurisdictions</div></div>
+        </div>
+        <div class="form-group"><label>Total Patents Filed (/year)</label><input type="number" id="p-total" placeholder="0" oninput="calcPatents()"></div>
+        <div class="form-group"><label>PCT Applications</label><input type="number" id="p-pct" placeholder="0" oninput="calcPatents()"></div>
+        <div class="form-group"><label>US Applications</label><input type="number" id="p-us" placeholder="0" oninput="calcPatents()"></div>
+        <div class="form-group"><label>EPO Applications</label><input type="number" id="p-epo" placeholder="0" oninput="calcPatents()"></div>
+        <div class="form-group"><label>Indian Patent Applications</label><input type="number" id="p-india" placeholder="0" oninput="calcPatents()"></div>
+        <div class="form-group"><label>Other Country Applications</label><input type="number" id="p-other" placeholder="0" oninput="calcPatents()"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(16,185,129,0.1)">🔬</div>
+          <div><div class="card-title">Section B — Patent Types</div><div class="card-subtitle">Product vs. Process</div></div>
+        </div>
+        <div class="form-group"><label>No. of Product Patents</label><input type="number" id="p-product" placeholder="0" oninput="calcPatents()"></div>
+        <div class="form-group"><label>No. of Process Patents</label><input type="number" id="p-process" placeholder="0" oninput="calcPatents()"></div>
+        <div class="card-header" style="margin-top:1rem">
+          <div class="card-icon" style="background:rgba(245,158,11,0.1)">⏱️</div>
+          <div><div class="card-title">Section C — Status</div></div>
+        </div>
+        <div class="form-group"><label>Patents Expired</label><input type="number" id="p-expired" placeholder="0" oninput="calcPatents()"></div>
+        <div class="form-group"><label>Patents Invalidated</label><input type="number" id="p-invalid" placeholder="0" oninput="calcPatents()"></div>
+        <div class="form-group"><label>Patents Active</label><input type="number" id="p-active" placeholder="0" oninput="calcPatents()"></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(124,58,237,0.1)">💼</div>
+          <div><div class="card-title">Section D — Commercialisation</div></div>
+        </div>
+        <div class="form-group"><label>No. of Patents Licensed</label><input type="number" id="p-licensed" placeholder="0" oninput="calcPatents()"></div>
+        <div class="form-group"><label>In-house Commercialised</label><input type="number" id="p-inhouse" placeholder="0" oninput="calcPatents()"></div>
+        <div class="form-group"><label>Patents Sold</label><input type="number" id="p-sold" placeholder="0" oninput="calcPatents()"></div>
+        <div class="form-group"><label>Non-Commercialised / Licensed</label><input type="number" id="p-noncomm" placeholder="0" oninput="calcPatents()"></div>
+        <div class="form-group"><label>Potential but Not Commercialised</label><input type="number" id="p-potential" placeholder="0" oninput="calcPatents()"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(244,114,182,0.1)">🤝</div>
+          <div><div class="card-title">Section E — Collaboration</div></div>
+        </div>
+        <div class="form-group"><label>Patents in Collaboration</label><input type="number" id="p-collab" placeholder="0" oninput="calcPatents()"></div>
+        <div class="card-header" style="margin-top:1rem">
+          <div class="card-icon" style="background:rgba(0,212,255,0.1)">🏷️</div>
+          <div><div class="card-title">Other IPR</div></div>
+        </div>
+        <div class="form-group"><label>Trademarks</label><input type="number" id="ipr-tm" placeholder="0"></div>
+        <div class="form-group"><label>Geographical Indications (GI)</label><input type="number" id="ipr-gi" placeholder="0"></div>
+        <div class="form-group"><label>Industrial Designs</label><input type="number" id="ipr-id" placeholder="0"></div>
+      </div>
     </div>
 
-    <script>
-        // Q&A data parsed from the provided text
-        const qnaData = [
-            { q: "As a woman living in Tamil Nadu, am I eligible for the 1000 Rupees Scheme?", a: "Yes, all women residing in Tamil Nadu who are above 21 years of age are generally eligible, provided they meet other criteria." },
-            { q: "Is there an age requirement for women to be eligible for the 1000 Rupees Scheme?", a: "Yes, applicants must be above 21 years of age." },
-            { q: "If I am a transgender person, can I apply for the 1000 Rupees Scheme?", a: "Yes, transgender persons residing in Tamil Nadu who are above 21 years of age are also eligible." },
-            { q: "My ration card lists a male as the head of the family. Can I, as his wife, still be considered the 'woman head of the family' for the 1000 Rupees Scheme?", a: "Yes, if a male is named as the head on the ration card, his wife, as mentioned in the ration card, is considered the woman head of the family for this scheme." },
-            { q: "I am an unmarried woman and the head of my household. Am I eligible for the 1000 Rupees Scheme?", a: "Yes, unmarried women who are heads of their households are eligible." },
-            { q: "I am a widow and the head of my household. Can I apply for the 1000 Rupees Scheme?", a: "Yes, widows who are heads of their households are eligible." },
-            { q: "What is the maximum annual family income allowed to be eligible for the 1000 Rupees Scheme?", a: "The annual family income of the woman applicant must be below Rs. 2.5 lakh." },
-            { q: "My family owns some land. Does this affect my eligibility for the 1000 Rupees Scheme?", a: "Yes, your family should not own more than 10 acres of dry land or five acres of wetland." },
-            { q: "Is there a limit on electricity consumption for the 1000 Rupees Scheme?", a: "Yes, the annual household power consumption of the woman should be below 3,600 units." },
-            { q: "My family owns a car. Does this make me ineligible for the 1000 Rupees Scheme?", a: "Yes, if your family owns a car or a four-wheeler, you are not eligible." },
-            { q: "I am a government employee's wife. Am I eligible for the 1000 Rupees Scheme?", a: "No, wives of government employees (State and Central Government) are not eligible." },
-            { q: "My husband works in a bank. Does this exclude me from the 1000 Rupees Scheme?", a: "Yes, wives of bank employees are not eligible." },
-            { q: "My spouse works for a Public Sector Undertaking (PSU). Am I excluded from the 1000 Rupees Scheme?", a: "Yes, wives of Public Sector Undertakings (PSUs) employees are not eligible." },
-            { q: "I pay income tax. Does this affect my eligibility for the 1000 Rupees Scheme?", a: "Yes, income taxpayers are not eligible." },
-            { q: "I receive a pension. Does this make me ineligible for the 1000 Rupees Scheme?", a: "Yes, pensioners are not eligible." },
-            { q: "I pay professional tax. Am I excluded from the 1000 Rupees Scheme?", a: "Yes, professional taxpayers are not eligible." },
-            { q: "My family member is an elected representative of a local body. Does this affect my eligibility for the 1000 Rupees Scheme?", a: "Yes, elected representatives of local bodies are not eligible." },
-            { q: "When did the online registration for the 1000 Rupees Scheme start?", a: "Online registration began on September 15, 2023." },
-            { q: "How can I apply for the 1000 Rupees Scheme online?", a: "You need to visit the KMUT website (https://kmut.tn.gov.in/), click ‘Login’, enter your user ID and password, access the application form, fill in details, upload documents, and submit." },
-            { q: "Is it necessary to take a printout after submitting the online application for the 1000 Rupees Scheme?", a: "Yes, it is advisable to take a printout of the submitted form for future reference." },
-            { q: "Can I apply for the 1000 Rupees Scheme offline?", a: "Yes, you can obtain the application form from nearby ration shops, fill it out, and submit it there." },
-            { q: "What happens to the offline application forms submitted at ration shops for the 1000 Rupees Scheme?", a: "The ration shops are responsible for forwarding these applications to the government." },
-            { q: "What documents do I need to apply for the 1000 Rupees Scheme?", a: "You need an Aadhaar card, mobile number, bank account details, income certificate, self-declaration, ration card, family details, and a Tamil Nadu domicile certificate." },
-            { q: "If I am a widow applying for the 1000 Rupees Scheme, do I need any additional documents?", a: "Yes, a death certificate of your husband is also required." },
-            { q: "What is the financial benefit provided by the Kalaignar Magalir Urimai Thogai Scheme?", a: "The scheme provides Rs. 1,000 every month." },
-            { q: "How will I receive the monthly Rs. 1,000 from the scheme?", a: "The funds are deposited directly into the bank accounts of eligible women heads of families through Direct Benefit Transfer (DBT)." },
-            { q: "Were ATM cards issued for the 1000 Rupees Scheme beneficiaries?", a: "Yes, ATM cards were issued to eligible women to facilitate easy withdrawal of the allocated amount." },
-            { q: "How does this monthly financial assistance help women like me?", a: "It helps women meet their daily needs and expenses, reducing dependency and improving their livelihood and standard of living." },
-            { q: "How many women beneficiaries were initially identified for the 1000 Rupees Scheme?", a: "Approximately 1.06 crore women beneficiaries were initially identified by the TN Government." },
-            { q: "How can I check the status of my 1000 Rupees Scheme application?", a: "Visit the Tamil Nadu e-District website (https://edistricts.tn.gov.in/socialwelfare/status.html), select \"Application Number,\" enter the Application ID, name, and date of birth, then click ‘Get Status’." },
-            { q: "What does it mean if the 1000 Rupees Scheme amount is not credited to my account?", a: "If the amount is not credited, it means the application has been rejected." },
-            { q: "If my application for the 1000 Rupees Scheme is rejected, how will I know the reason?", a: "An SMS containing the reason for rejection will be sent to the applicant." },
-            { q: "Can I appeal if my 1000 Rupees Scheme application is rejected?", a: "Yes, rejected applicants can file an appeal within 30 days from the date of SMS receipt." },
-            { q: "Where can I file an appeal for a rejected 1000 Rupees Scheme application?", a: "Appeals can be filed through an e-sevai centre." },
-            { q: "Who is the appellate officer for rejected 1000 Rupees Scheme applications?", a: "The Revenue Commissioner acts as the appellate officer for such cases." },
-            { q: "Can I reapply for the 1000 Rupees Scheme if my initial application was rejected or if I missed the first application period?", a: "Yes, reapplication for rejected applicants or those who missed the initial filing period commenced on September 19, 2023, and can be done through the e-sevai centres." },
-            { q: "Will the 1000 Rupees monthly assistance scheme be expanded to include more women in the future?", a: "Yes, the Tamil Nadu government announced on July 6, 2025, that the Kalaignar's Women's Rights Scheme will be expanded to include more eligible women." },
-            { q: "How many women beneficiaries are currently receiving funds under the Kalaignar Magalir Urimai Thittam?", a: "Currently, 1.15 crore women beneficiaries are receiving Rs. 1,000 directly deposited into their bank accounts every month." },
-            { q: "What was the budget allocated for the Kalaignar Magalir Urimai Thittam for the fiscal year 2023-2024?", a: "For the fiscal year 2023-2024, an allocation of Rs 8,123.83 crore was made for the scheme." },
-            { q: "Has the budget for the Kalaignar Magalir Urimai Thittam increased for the current fiscal year (2024-2025)?", a: "Yes, for the fiscal year 2024-2025, the allocation has significantly increased to Rs 13,721.50 crore." },
-            { q: "What is the main goal of the Tamil Nadu State Rural Livelihoods Mission (TNSRLM)?", a: "Its main goal is to establish robust institutional platforms for the rural poor to enhance their household incomes through livelihood enhancements and access to financial and other essential services." },
-            { q: "When was TNSRLM (Mahalir Thittam) initiated by the Government of Tamil Nadu?", a: "It was initiated starting from the year 2012-13." },
-            { q: "How is TNSRLM funded? Is it entirely by the state government?", a: "No, the mission's activities receive funding from both the Government of India and the State Government, with a funding ratio of 60:40 respectively." },
-            { q: "Who are the specific groups targeted by TNSRLM?", a: "The scheme specifically targets the poor, very poor, vulnerable, and differently-abled sections of the community." },
-            { q: "How does TNSRLM organize its beneficiaries to ensure sustainable livelihood opportunities?", a: "These individuals are organized into active Community Based Organisations (CBOs)." },
-            { q: "What are the key features of TNSRLM regarding identifying and mobilizing the poor?", a: "It focuses on identifying and mobilizing remaining poor individuals into the Self Help Group (SHG) network." },
-            { q: "How does TNSRLM strengthen community organizations for the rural poor?", a: "It focuses on establishing and strengthening community organizations for the rural poor." },
-            { q: "Does TNSRLM provide social empowerment through capacity building?", a: "Yes, it aims for social empowerment through capacity building initiatives." },
-            { q: "How does TNSRLM help with products made by Self Help Groups (SHGs)?", a: "It works to improve the quality of SHG products and facilitating marketing." },
-            { q: "Does TNSRLM provide financial assistance directly to individuals or to SHGs?", a: "Financial assistance is provided to SHGs, which they can then lend to their members for economic activities." },
-            { q: "Are there skill training programs for rural youth under TNSRLM?", a: "Yes, it offers employment-linked skill training programs for rural youth." },
-            { q: "How does TNSRLM work with other government departments?", a: "It collaborates with various government departments to leverage their financial and non-financial services." },
-            { q: "Does TNSRLM help rural poor access basic facilities and training in environmental conservation?", a: "Yes, it enables the rural poor to access fundamental facilities and training in environmental conservation and sanitation practices." },
-            { q: "What is the role of Self Help Groups (SHGs) in Mahalir Thittam?", a: "Mahalir Thittam operates based on the Self Help Group (SHG) model, focusing on socio-economic empowerment for women." },
-            { q: "What kind of training is provided to SHG members and office bearers under Mahalir Thittam?", a: "Systematic training is provided for capacity building, aiming for positive qualitative changes in women's attitudes and fostering group cohesion." },
-            { q: "What are some major activities undertaken by Mahalir Thittam?", a: "Major activities include credit rating and linkage, providing a Revolving Fund to SHGs, establishing Panchayat Level Federations (PLFs), creating job opportunities through Skill Training for Youth, organizing Manimegalai Awards and Cultural Competitions, and facilitating Job Melas & Job Fairs, Exhibitions, and College Bazaars." },
-            { q: "Which organization plays a leading role in implementing TNSRLM?", a: "The Tamil Nadu Corporation for Development of Women (TNCDW) plays a leading role." },
-            { q: "How can I contact TNSRLM in Nilgiris district?", a: "You can reach them at 1B Block, Additional Collectorate Building, Finger Post, Udhagai, The Nilgiris. Telephone No: 0423-2444430, Mobile No: 9444094314." },
-            { q: "How can I contact the Project Director for Mahalir Thittam/TNSRLM in Kancheepuram?", a: "You can contact The Project Director at Old DRDA Building, Collectorate Campus, Kancheepuram – 631 502. Office phone: 044-27236348, Email: dpiu_kpm@yahoo.com." },
-            { q: "What is the primary goal of the Tamil Nadu Urban Livelihoods Mission (TNULM)?", a: "Its primary goal is to reduce poverty and vulnerability among urban poor households by enabling them to access gainful self-employment and skilled wage employment opportunities." },
-            { q: "Does TNULM provide shelter for homeless people in urban areas?", a: "Yes, the mission also aims to provide shelter with essential services to the urban homeless in phases." },
-            { q: "How does TNULM support urban street vendors?", a: "TNULM addresses the livelihood concerns of urban street vendors by facilitating their access to suitable spaces, institutional credit, social security, and skills." },
-            { q: "What are the main components of DAY-NULM (TNULM)?", a: "The components include Social Mobilization & Institution Development (SMID), Self-Employment Programme (SEP), Employment through Skill Training & Placement (ESTP), Capacity Building & Training (CBT), and Support to Urban Street Vendors (SUSV)." },
-            { q: "How is TNULM funded?", a: "It is jointly funded by the Central and State Governments in a 60:40 ratio." },
-            { q: "Which organization is responsible for implementing TNULM?", a: "The Tamil Nadu Corporation for Development of Women (TNCDW) is responsible for implementing TNULM." },
-            { q: "Who can benefit from the Annai Sathyavanimuthu Free Supply of Sewing Machines scheme?", a: "Destitute women, widows, economically and socially backward women, and physically handicapped women are the beneficiaries." },
-            { q: "What is the age requirement to receive a free sewing machine?", a: "Applicants must be in the age group of 20 to 40 years." },
-            { q: "Is there an income limit to be eligible for a free sewing machine?", a: "Yes, the annual income of the applicant should not exceed Rs. 72,000/-." },
-            { q: "How can I apply for the Annai Sathyavanimuthu Free Supply of Sewing Machines scheme?", a: "While specific details are not provided, such schemes are typically managed through the Social Welfare Department, likely at the district level. You would generally need to inquire with your local district social welfare office for application forms and submission procedures." },
-            { q: "What was the main reason the Pudhumai Penn Scheme was launched?", a: "The primary motive was to address the societal issue where poor families often consider girl children a burden, leading to early marriages and limited educational opportunities." },
-            { q: "How does the Pudhumai Penn Scheme aim to empower girls?", a: "By providing financial assistance for higher education, it aims to empower girls, make them financially independent, and ensure they marry at an appropriate age." },
-            { q: "Does this scheme aim to increase the enrollment of girl students in higher education?", a: "Yes, it seeks to increase the enrollment of girl students in government institutions for higher education." },
-            { q: "How does the Pudhumai Penn scheme promote gender balance in schools?", a: "It is designed to enhance higher education among girls, promote economic and social development, and improve gender balance in schools." },
-            { q: "What financial support do eligible girl students receive under the Pudhumai Penn Scheme?", a: "An INR 1000 grant is disbursed directly into the bank accounts of eligible girls monthly." },
-            { q: "How is the monthly financial aid disbursed for the Pudhumai Penn Scheme?", a: "The amount is directly transferred to the girl students' bank accounts by the concerned department." },
-            { q: "How many female students does the Pudhumai Penn Scheme aim to benefit annually?", a: "The scheme aims to benefit approximately 6 lakh female students annually." },
-            { q: "What is the total budget sanctioned by the government for the Pudhumai Penn Scheme?", a: "The state government has sanctioned a financial budget of Rs. 698 crore for this initiative." },
-            { q: "Will debit cards be distributed to beneficiaries of the Pudhumai Penn Scheme?", a: "Yes, 613 debit cards will be distributed to eligible beneficiaries to facilitate the receipt of the funds." },
-            { q: "How long does the financial assistance from the Pudhumai Penn Scheme continue?", a: "The financial assistance continues until the completion of their first higher degree course." },
-            { q: "What can the monthly financial support from the Pudhumai Penn Scheme be used for?", a: "The monthly financial support can be utilized for various educational needs such as books, uniforms, and transportation." },
-            { q: "How does the Pudhumai Penn scheme help prevent girls from dropping out of higher education?", a: "By addressing economic challenges, the scheme aims to reduce the dropout rate after higher secondary education, enabling more girls to continue their studies." },
-            { q: "How does the Pudhumai Penn scheme contribute to the socio-economic empowerment of women?", a: "It helps them become value-added members of society and active constituents of the workforce." },
-            { q: "Does the Pudhumai Penn scheme encourage girls to participate more in public life?", a: "Yes, it encourages girls to become more active participants in public life, broadens their career prospects, and fosters greater involvement in society." },
-            { q: "Do I need to be a citizen of Tamil Nadu to be eligible for the Pudhumai Penn Scheme?", a: "Yes, the applicant must be a female citizen of Tamil Nadu." },
-            { q: "Does my daughter need to be enrolled in a government institution to be eligible for the Pudhumai Penn Scheme?", a: "Yes, the beneficiary must be an enrolled student in a state government school or higher education institution." },
-            { q: "What class should my daughter be studying in to be eligible for the Pudhumai Penn Scheme?", a: "The applicant must be studying from Class 6 to Class 12." },
-            { q: "My daughter is already in college. Is she eligible for the Pudhumai Penn Scheme?", a: "Yes, she must have enrolled in a government school or institution for higher studies before submitting the application form." },
-            { q: "Can more than one female student from my family receive assistance under the Pudhumai Penn Scheme?", a: "Yes, assistance can be provided to any number of female students in a family who are pursuing higher education from recognized institutions, colleges, or universities." },
-            { q: "If my daughter pursues multiple higher education courses, will she receive assistance for all of them under Pudhumai Penn?", a: "No, assistance is provided for only one course of higher education pursued by the student." },
-            { q: "Are there income criteria considered for the Pudhumai Penn Scheme?", a: "Yes, income criteria are also considered to prioritize those in actual need of financial support." },
-            { q: "What identity proof is required for the Pudhumai Penn Scheme?", a: "Identity Proof such as Aadhaar Card or College ID is required." },
-            { q: "What proof of address do I need for the Pudhumai Penn Scheme application?", a: "Proof of Address (Domicile) is required." },
-            { q: "Do I need a passport-size photo for the Pudhumai Penn Scheme application?", a: "Yes, a Passport Size Photo is required." },
-            { q: "What bank details are needed for the Pudhumai Penn Scheme?", a: "Bank Details (Passbook Photocopy) are required." },
-            { q: "Is an income certificate required for the Pudhumai Penn Scheme?", a: "Yes, an Income Certificate is required." },
-            { q: "What educational documents are needed for the Pudhumai Penn Scheme?", a: "Educational Certificates and details, along with a valid school enrollment certificate, are required." },
-            { q: "Are there any family income-related documents required for the Pudhumai Penn Scheme?", a: "Yes, any relevant family income-related documents are required." },
-            { q: "Do my parents' Aadhaar cards and mobile numbers need to be provided for the Pudhumai Penn Scheme?", a: "Yes, Parents' Aadhar Card and Parent's Mobile number are required." },
-            { q: "Is my student ID card required for the Pudhumai Penn Scheme application?", a: "Yes, Student's ID Card is required." },
-            { q: "Do I need a Transfer Certificate for higher study for the Pudhumai Penn Scheme?", a: "Yes, a Transfer Certificate for higher study is required." },
-            { q: "How is the application process for the Pudhumai Penn Scheme primarily conducted?", a: "The application process is primarily conducted through the students' respective schools, colleges, or institutions." },
-            { q: "Can I apply for the Pudhumai Penn Scheme through external channels or agents?", a: "No, students cannot apply through any other external channels; the process is managed through educational institutions." },
-            { q: "Were there registration camps organized for the Pudhumai Penn Scheme?", a: "Yes, the government organized registration camps for female students up to November 11, 2022, at their colleges or institutes." },
-            { q: "What should I do if I missed the registration camp for the Pudhumai Penn Scheme?", a: "Students who missed the registration camp can still apply by contacting the principal of their school or college." },
-            { q: "How do I apply online for the Pudhumai Penn Scheme?", a: "Visit the official website (https://www.pudhumaipenn.tn.gov.in/), click on the ‘Institutes/College’ tab, log in using the username and password issued by your institution/college (with principal's assistance), fill details, attach documents, and submit." },
-            { q: "How can I check the status of my Pudhumai Penn Scheme application after submitting it?", a: "After submitting the application, its status can be checked through the official portal using the acknowledgment or reference number received." },
-            { q: "What is the main purpose of the Naan Mudhalvan Scheme?", a: "It is an initiative by the Tamil Nadu government focused on empowering youth through skill development and education to enhance their employability." },
-            { q: "Does the Naan Mudhalvan Scheme focus on practical skills?", a: "Yes, the scheme emphasizes imparting practical skills directly applicable in the workplace." },
-            { q: "How does the Naan Mudhalvan Scheme ensure its training is relevant to market needs?", a: "It involves collaborations with various industries to ensure that the training provided is current and relevant to market needs." },
-            { q: "What kind of courses does the Naan Mudhalvan Scheme offer?", a: "The scheme offers a broad spectrum of training programs, covering both technical and soft skills." },
-            { q: "What is the main benefit for participants of the Naan Mudhalvan Scheme?", a: "Participants gain enhanced employability due to acquiring in-demand skills." },
-            { q: "How does the Naan Mudhalvan Scheme contribute to Tamil Nadu's economy?", a: "By developing a skilled workforce, the scheme contributes to the overall economic development of Tamil Nadu." },
-            { q: "Does the Naan Mudhalvan Scheme also focus on personal growth?", a: "Yes, beyond professional skills, the scheme also aims at personal development, fostering confidence and leadership qualities in individuals." },
-            { q: "What is the age limit for applicants to the Naan Mudhalvan Scheme?", a: "Candidates generally need to be between 18 to 35 years old." },
-            { q: "What is the minimum educational qualification required for the Naan Mudhalvan Scheme?", a: "A minimum educational qualification, such as a high school diploma or its equivalent, is required." },
-            { q: "Do I need to be a resident of Tamil Nadu to apply for the Naan Mudhalvan Scheme?", a: "Yes, applicants must be residents of Tamil Nadu." },
-            { q: "What types of technical skills are offered under the Naan Mudhalvan Skill Enhancement Program?", a: "Technical skills include IT & Software (programming, data science, cybersecurity) and Engineering (mechanical, electrical, and civil domains)." },
-            { q: "What kind of soft skills training is provided by the Naan Mudhalvan Scheme?", a: "Soft Skills training focuses on English fluency, business writing, leadership, management, decision-making, teamwork, and confidence building." },
-            { q: "Are there vocational training courses available under the Naan Mudhalvan Scheme?", a: "Yes, vocational training is offered in trades like carpentry, electrical, plumbing, and healthcare roles like nursing assistants and lab technicians." },
-            { q: "How can I apply online for the Naan Mudhalvan Scheme?", a: "Visit the official portal (https://www.naanmudhalvan.tn.gov.in/), register, browse courses, select one, complete the application form, upload documents, and await confirmation." },
-            { q: "Is there an application fee for the Naan Mudhalvan Scheme courses?", a: "No, there is no application fee; courses are either free or subsidized." },
-            { q: "If I am a graduate or diploma holder, can I enroll in advanced modules under the Naan Mudhalvan Scheme?", a: "Yes, graduates and diploma holders are eligible to enroll in advanced modules." },
-            { q: "What is the typical duration of courses offered by the Naan Mudhalvan Scheme?", a: "Course durations vary, ranging from 3 months for short-term programs to 12 months for diploma programs." },
-            { q: "Where can I find more information or contact support for the Naan Mudhalvan Scheme?", a: "You can visit the Official Website, view the All Courses List, check the FAQ Section, or access the Contact Support pages, all linked from the official portal." },
-            { q: "What is the main purpose of the Naan Mudhalvan UPSC Prelims Scholarship Scheme?", a: "It is an initiative by the Government of Tamil Nadu to support economically disadvantaged UPSC Civil Services aspirants." },
-            { q: "Which body implements the Naan Mudhalvan UPSC Scholarship Scheme?", a: "The Tamil Nadu Skill Development Corporation (TNSDC) is the implementing body." },
-            { q: "How many UPSC aspirants does this scholarship aim to support?", a: "The scholarship aims to support 1,000 economically disadvantaged UPSC aspirants from Tamil Nadu." },
-            { q: "What financial assistance will I receive if I am eligible for the Naan Mudhalvan UPSC Scholarship?", a: "Eligible candidates will receive a monthly stipend of ₹7,500 for 10 months, totaling ₹75,000." },
-            { q: "How will the financial assistance for the Naan Mudhalvan UPSC Scholarship be disbursed?", a: "This amount is disbursed through Direct Benefit Transfer (DBT) to the beneficiary’s bank account." },
-            { q: "What is the application deadline for the Naan Mudhalvan UPSC Scholarship Scheme 2025?", a: "The last date to apply online for the scholarship is July 10, 2025." },
-            { q: "Where can I apply online for the Naan Mudhalvan UPSC Scholarship Scheme?", a: "Interested candidates can apply online through the official portal: https://portal.naanmudhalvan.tn.gov.in/prelims_registration/." },
-            { q: "Do I need to be a permanent resident of Tamil Nadu to be eligible for the Naan Mudhalvan UPSC Scholarship?", a: "Yes, applicants must be a permanent resident of Tamil Nadu." },
-            { q: "What educational qualification is required for the Naan Mudhalvan UPSC Scholarship?", a: "Candidates must hold a bachelor’s degree from any recognized Indian university." },
-            { q: "What are the age limits for freshers applying for the Naan Mudhalvan UPSC Scholarship (as of August 1, 2024)?", a: "For freshers, the minimum age is 21 years, and the maximum age is 22 years." },
-            { q: "What are the age limits for SC/ST/SC(A) regular candidates for the Naan Mudhalvan UPSC Scholarship?", a: "For SC/ST/SC(A) regular candidates, the minimum age is 21 years, and the maximum age is up to 37 years." },
-            { q: "What are the age limits for Differently Abled (All Communities) regular candidates for the Naan Mudhalvan UPSC Scholarship?", a: "For Differently Abled (All Communities) regular candidates, the minimum age is 21 years, and the maximum age is up to 42 years." },
-            { q: "What are the age limits for BC/BC(M)/MBC/DNC regular candidates for the Naan Mudhalvan UPSC Scholarship?", a: "For BC/BC(M)/MBC/DNC regular candidates, the minimum age is 21 years, and the maximum age is up to 35 years." },
-            { q: "What are the age limits for General category regular candidates for the Naan Mudhalvan UPSC Scholarship?", a: "For General category regular candidates, the minimum age is 21 years, and the maximum age is up to 32 years." },
-            { q: "If I received this scholarship in 2023–24 or 2024–25, can I apply again for the Naan Mudhalvan UPSC Scholarship 2025?", a: "No, candidates who previously received this scholarship in 2023–24 or 2024–25 are ineligible." },
-            { q: "How are candidates selected for the Naan Mudhalvan UPSC Scholarship?", a: "Selection is based on performance in the Naan Mudhalvan UPSC Prelims Scholarship Exam." },
-            { q: "When is the Naan Mudhalvan UPSC Prelims Scholarship Exam scheduled for 2025?", a: "The exam is scheduled for July 26, 2025, from 10:00 AM to 12:00 PM." },
-            { q: "What is the format of the Naan Mudhalvan UPSC Scholarship Exam?", a: "The exam is OMR-based (Offline)." },
-            { q: "How many questions are there in the Naan Mudhalvan UPSC Scholarship Exam, and what subjects do they cover?", a: "There are 100 questions (90 General Studies + 10 CSAT)." },
-            { q: "What is the total marks for the Naan Mudhalvan UPSC Scholarship Exam?", a: "Each question carries 2 marks, totaling 200 marks." },
-            { q: "What is the duration of the Naan Mudhalvan UPSC Scholarship Exam?", a: "The duration is 2 hours." },
-            { q: "What is the medium of the Naan Mudhalvan UPSC Scholarship Exam?", a: "The medium is English." },
-            { q: "Is there negative marking in the Naan Mudhalvan UPSC Scholarship Exam?", a: "Yes, there is a negative marking of 1/3 mark deducted for each wrong answer (0.66 marks per incorrect answer)." },
-            { q: "Do top scorers in the Naan Mudhalvan UPSC Scholarship Exam get any additional benefits?", a: "Yes, top scorers may qualify for free coaching at centers such as the All India Civil Services Coaching Centre (AICSCC) in Chennai and Anna Centenary Civil Services Coaching Academies (ACCSCA) in Coimbatore and Madurai." },
-            { q: "What kind of coaching programs are offered at these centers for UPSC aspirants?", a: "These centers offer both residential and part-time coaching programs." },
-            { q: "Is the application process for the Naan Mudhalvan UPSC Scholarship entirely online?", a: "Yes, the application process is entirely online." },
-            { q: "What documents do I need to have ready for online registration for the Naan Mudhalvan UPSC Scholarship?", a: "You need your Bachelor’s degree certificate or final year mark sheet, a recent passport-size photograph, a scanned signature, proof of residence (e.g., nativity certificate or Aadhaar with Tamil Nadu address), a community certificate (if applicable), and an income certificate (if applicable)." },
-            { q: "Can I choose my examination center for the Naan Mudhalvan UPSC Scholarship Exam?", a: "Yes, candidates can choose their preferred examination center from the available options across Tamil Nadu." },
-            { q: "Are there reservations for different categories in the Naan Mudhalvan UPSC Scholarship Scheme?", a: "Yes, specific percentages of seats are reserved for different categories." },
-            { q: "How many seats are reserved for BC category candidates in the Naan Mudhalvan UPSC Scholarship?", a: "26.5% (265 seats) are reserved for BC." },
-            { q: "How many seats are reserved for BC(M) category candidates in the Naan Mudhalvan UPSC Scholarship?", a: "3.5% (35 seats) are reserved for BC(M)." },
-            { q: "How many seats are reserved for MBC/DNC category candidates in the Naan Mudhalvan UPSC Scholarship?", a: "20% (200 seats) are reserved for MBC/DNC." },
-            { q: "How many seats are reserved for SC category candidates in the Naan Mudhalvan UPSC Scholarship?", a: "15% (150 seats) are reserved for SC." },
-            { q: "How many seats are reserved for SC(A) category candidates in the Naan Mudhalvan UPSC Scholarship?", a: "3% (30 seats) are reserved for SC(A)." },
-            { q: "How many seats are reserved for ST category candidates in the Naan Mudhalvan UPSC Scholarship?", a: "1% (10 seats) are reserved for ST." },
-            { q: "How many seats are available for the General (OC) category in the Naan Mudhalvan UPSC Scholarship?", a: "The General (OC) category has 310 seats." },
-            { q: "Are there reservations for persons with disabilities in the Naan Mudhalvan UPSC Scholarship?", a: "Yes, 4% of seats are reserved for persons with disabilities within each category." },
-            { q: "Who can I contact for inquiries about the Naan Mudhalvan UPSC Scholarship Scheme?", a: "You can contact the scheme support at Phone: 9043710214 / 9043710211 (available from 10:00 AM – 05:45 PM) or via Email at prelims.tn@naanmudhalvan.in." },
-            { q: "What is the main aim of DDU-GKY in Tamil Nadu?", a: "The main aim of DDU-GKY is to transform Tamil Nadu into a skilled state by 2023 by skilling rural poor youth, thereby enhancing their employability." },
-            { q: "When did TNCDW start implementing DDU-GKY?", a: "TNCDW has been implementing DDU-GKY since 2014-15." },
-            { q: "How is DDU-GKY funded?", a: "The scheme is jointly funded by the Centre and State Government in a 60:40 ratio." },
-            { q: "How is DDU-GKY implemented?", a: "It is implemented by partnering with Public and Private Institutions that are registered with the Ministry of Rural Development (MoRD), Government of India." },
-            { q: "Is DDU-GKY a placement-linked program?", a: "Yes, it is a placement-linked and market-led program." },
-            { q: "Is there a mandatory placement rate for trained candidates under DDU-GKY?", a: "Yes, there is a mandatory placement rate of 70% for trained candidates." },
-            { q: "What is the typical duration of courses under DDU-GKY?", a: "Course durations range from 3 to 12 months, depending on the job role and skill requirements." },
-            { q: "Are residential trainings provided under DDU-GKY?", a: "Yes, residential trainings are provided." },
-            { q: "Who are the eligible beneficiaries for DDU-GKY?", a: "Eligible beneficiaries are rural youth from poor households aged 18 to 35 years." },
-            { q: "Is the age limit different for women, PVTGs, or widows under DDU-GKY?", a: "Yes, an upper age limit of 45 years applies to women, Particularly Vulnerable Tribal Groups (PVTGs), and widows." },
-            { q: "Does DDU-GKY ensure social inclusion for specific categories?", a: "Yes, it has mandatory coverage for Scheduled Castes/Scheduled Tribes (50%), Minorities (15%), Differently-abled individuals (3%), and Women (33%)." },
-            { q: "How are mobilization and community-based monitoring facilitated under DDU-GKY?", a: "Mobilization and community-based monitoring are facilitated by field-level functionaries." },
-            { q: "Is counseling provided to parents during the mobilization phase of DDU-GKY?", a: "Yes, counselling for parents is provided during the mobilization phase." },
-            { q: "What do the training modules in DDU-GKY include?", a: "Training modules encompass both domain curriculum specific to the trade and non-domain areas such as spoken English, computer basics, soft skills, and On-the-Job Training (OJT)." },
-            { q: "Who awards certificates upon completion of DDU-GKY training?", a: "Certificates are awarded by Government agencies, specifically the National Council for Vocational Training (NCVT) and Sector Skill Councils (SSC), upon completion of training and assessment." },
-            { q: "Is placement ensured for candidates trained under DDU-GKY?", a: "Yes, placement is ensured for trained candidates." },
-            { q: "What kind of post-placement support is provided by DDU-GKY?", a: "The scheme includes inbuilt Post-placement Support, Career progression assistance, and Migration support centers." },
-            { q: "Does DDU-GKY facilitate foreign placements?", a: "Yes, DDU-GKY facilitates both domestic and foreign placements." },
-            { q: "How long is monitoring and facilitation provided after placement under DDU-GKY?", a: "One year of monitoring and facilitation is provided after placement." },
-            { q: "What are the main objectives of the Chief Minister’s Girl Child Protection Scheme?", a: "Its core objectives are to improve girls' education, exterminate female infanticide, limit male child preference, and prevent gender discrimination by empowering and protecting the rights of girl children." },
-            { q: "What are the benefits for a family with one girl child under this scheme?", a: "For a family with one girl child, an amount of Rs. 50,000/- is deposited as a fixed deposit in the name of the girl child with the Tamil Nadu Power Finance and Infrastructure Development Corporation Limited." },
-            { q: "What are the benefits for a family with two girl children only under this scheme?", a: "For a family with two girl children only, an amount of Rs. 25,000/- is deposited in the names of each of the two girl children." },
-            { q: "How does this scheme contribute to gender equality?", a: "By empowering and protecting the rights of girl children through financial incentives and educational encouragement, the scheme directly addresses gender discrimination and the historical preference for male children, thereby promoting greater gender equality within families and society." },
-            { q: "What is the main objective of the Marriage Assistance Schemes?", a: "The objective is to help poor parents and encourage them to educate their daughters until the right age, and to address problems associated with bringing up girl children and their marriage expenses." },
-            { q: "What benefits are provided under these marriage assistance schemes?", a: "The Government provides an 8-gram, 22-carat gold coin for making \"Thirumangalyam\" (a traditional wedding necklace) along with cash assistance." },
-            { q: "How much cash assistance is provided for non-graduate girls under these schemes?", a: "For non-graduate girls, the cash assistance provided is Rs. 25,000/-." },
-            { q: "How much cash assistance is provided for graduate girls under these schemes?", a: "For graduate girls, the cash assistance provided is Rs. 50,000/-." },
-            { q: "Which specific groups are covered by these marriage assistance schemes?", a: "These schemes are designed to cover various specific groups, including orphan girls, inter-caste marriages, widow’s daughters' marriages, and widow-remarriages." },
-            { q: "What are the names of the specific Marriage Assistance Schemes?", a: "The specific schemes include the Moovalur Ramamirtham Ammaiyar Ninaivu Marriage Assistance Scheme, Dr. Dharmambal Ammaiyar Ninaivu Widow Remarriage Assistance Scheme, E.V.R. Maniammaiyar Ninaivu Marriage Assistance Scheme for daughters of poor widows, Annai Therasa Ninaivu Marriage Assistance Scheme for orphan girls, and Dr. Muthulakshmi Reddy Ninaivu Inter-Caste Marriage Assistance Scheme." },
-            { q: "What is the purpose of Government Working Women Hostels?", a: "These hostels aim to assist young women who move to urban areas for employment and face high living costs due to rising prices and rentals. These hostels help women from poor and middle-class families manage financially with their meager incomes." },
-            { q: "Where is a Government Working Women Hostel located in Madurai?", a: "In Madurai, a Government Working Women Hostel is located at Masaththanar Kalayana Mandam, Jampuropuram Market, Goripalayam." },
-            { q: "Who are the primary beneficiaries of these hostels?", a: "Working women and students are the primary beneficiaries of these safe and affordable accommodation facilities." },
-            { q: "What is the Innuyir Kappom – Nammai Kaakkum 48 scheme?", a: "This scheme provides free emergency medical care for accident victims during the crucial first 48 hours following an incident." },
-            { q: "What is Makkalai Thedi Maruthuvam?", a: "Makkalai Thedi Maruthuvam is an initiative that delivers doorstep healthcare services, particularly benefiting the elderly and individuals managing chronic illnesses." },
-            { q: "What is the TN Nutritional Allowance Scheme?", a: "This program provides targeted nutritional support specifically to lactating mothers and children." },
-            { q: "What is Agal Vilakku Thittam?", a: "Agal Vilakku Thittam is an initiative that focuses on improving rural women's health and empowerment." },
-            { q: "What is the Chief Minister’s Breakfast Scheme?", a: "This scheme offers free breakfast to primary school students, serving the dual purpose of combating malnutrition and encouraging consistent school attendance." },
-            { q: "What is Pen Kulandhai Kappom, Karpippom?", a: "This program specifically focuses on the protection and education of girl children." },
-            { q: "What is the Cradle Baby Scheme, and what is its objective?", a: "The Cradle Baby Scheme aims to eradicate female infanticide and save girl children from death." },
-            { q: "When was the Cradle Baby Scheme introduced in Madurai District?", a: "It was introduced in Madurai District in 2001." },
-            { q: "How does the Cradle Baby Scheme work to protect babies?", a: "Cradles are placed in Reception Centers in Rajaji Hospital to protect babies, who are then handed over to recognized Adoption Agencies for adoption." },
-            { q: "What is the purpose of Child Adoption Regulations?", a: "Adoption is viewed as the best way for rehabilitation for orphan, abandoned, and surrendered children, and as the best alternative for children without parental care." },
-            { q: "What is the legal framework for child adoption in India?", a: "The Adoption Regulations, 2017, framed by the Central Adoption Resource Authority (CARA) under section 68(c) of the Juvenile Justice (Care and Protection of Children) Act, 2015, are discussed." },
-            { q: "What are the main objectives of the Integrated Child Development Services Scheme (ICDS)?", a: "ICDS aims to improve the holistic development of children (physical, mental, language, and social development), enhance the nutritional and health status of children from birth to 6 years, and improve mothers' natural child-rearing practices by providing nutritional and health awareness programs." },
-            { q: "Who are the beneficiaries of ICDS?", a: "The beneficiaries of ICDS include children aged 0–6 years, pregnant women, lactating mothers, and adolescent girls." },
-            { q: "What services does ICDS provide for early childhood education?", a: "ICDS provides Early Childhood and Education Information, including preschool education." },
-            { q: "Does ICDS provide food for children?", a: "Yes, it provides Weaning Food / Noon meal (Weaning food issued through Home Ration; Noon Meal Programme)." },
-            { q: "Does ICDS offer advice on child care and food delivery methods?", a: "Yes, it provides care for children and young children, food delivery methods, and advice." },
-            { q: "Does ICDS offer counseling for pregnant women?", a: "Yes, it provides pregnancy maintenance and counseling." },
-            { q: "Does ICDS educate on care, nutrition, cleanliness, and health?", a: "Yes, it provides education on Care, Nutrition, Cleanliness, and Health." },
-            { q: "How does ICDS help with underweight children?", a: "It focuses on maintaining underweight children in society." },
-            { q: "How does ICDS coordinate with the Health Department for vaccinations?", a: "ICDS coordinates with the Health Department for the provision of vaccination and micronutrients." },
-            { q: "Does ICDS facilitate medical checkups and referrals?", a: "Yes, it coordinates for Medical Checkup and Medical Referral services." },
-            { q: "Does ICDS conduct awareness activities?", a: "Yes, it coordinates Information, Education, Activities Contact Camp, and Actions for Awareness of Main activities." },
-            { q: "How can I contact ICDS in Madurai District?", a: "The District Programme Office, Integrated Child Development Services Scheme, 3rd Floor, Collectorate New Building, Madurai -625020. Telephone: 0452-2533217, Email: d623mdu@gmail.com. More details are available at http://icds.tn.nic.in." },
-            { q: "When was the National Nutrition Mission (NNM) approved for Tamil Nadu?", a: "It was approved by the Government of India for Ariyalur, Dindigul, Nilgiris, Villupuram, and Chennai districts in Tamil Nadu for 2017-2018." },
-            { q: "Will all districts in Tamil Nadu be covered by NNM?", a: "Yes, remaining districts will be covered in a phased manner during 2018-2019 and 2019-2020." },
-            { q: "What are the goals of NNM regarding stunting in children (0-6 years)?", a: "To prevent and reduce stunting in children (0-6 yrs) by 6% (2% per year)." },
-            { q: "What are the goals of NNM regarding under-nutrition (underweight) in children (0-6 years)?", a: "To prevent & reduce under-nutrition (underweight) in children (0-6 years) by 6% (2% per year)." },
-            { q: "What are the goals of NNM regarding anaemia among young children (6-59 months)?", a: "To reduce the prevalence of anaemia among young children (6-59 months) by 9% (3% per year)." },
-            { q: "What are the goals of NNM regarding anaemia among Women and Adolescent Girls (15-49 years)?", a: "To reduce the prevalence of anaemia among Women and Adolescent Girls (15-49 yrs) by 9% (3% per year)." },
-            { q: "What are the goals of NNM regarding Low Birth Weight (LBW)?", a: "To reduce Low Birth Weight (LBW) by 6% (2% per year)." },
-            { q: "Who is responsible for monitoring NNM implementation at the district level?", a: "District Collectors monitor preparatory activities and ensure timely implementation of scheme components." },
-            { q: "What infrastructure support is provided under NNM by the Tamil Nadu Government?", a: "The Tamil Nadu Government has undertaken the construction of new Anganwadi Centres, baby-friendly toilets, and the provision of drinking water facilities." },
-            { q: "How many Anganwadi Centres were taken up for construction during 2016-2017 and 2017-2018 under NNM?", a: "2001 Anganwadi Centres were taken up for construction." },
-            { q: "What challenges do third genders face that the Social Welfare Department addresses?", a: "The department addresses challenges including familial rejection, social discrimination, marginalization, harassment, and lack of job security. Many are forced to leave their families and discontinue education, often lacking essential identity documents." },
-            { q: "What economic activities does the department support for third genders?", a: "The department supports various economic activities such as provision stores, rearing of milk animals, canteens, production units for soap, napkins, and milk products, plying passenger autos and load autos, and business activities related to cloth, coir, and rice." },
-            { q: "What is the purpose of the PROHIBITION OF CHILD MARRIAGE ACT?", a: "It prohibits and prevents child marriages." },
-            { q: "Who are appointed as Child Marriage Prohibition Officers under the Child Marriage Act?", a: "The District Social Welfare Officers in each district are appointed as Child Marriage Prohibition Officers." },
-            { q: "What is the objective of the PROTECTION OF WOMEN FROM DOMESTIC VIOLENCE ACT?", a: "It provides protection to women from domestic violence and offers various forms of relief." },
-            { q: "What is the aim of the SEXUAL HARASSMENT ON WOMEN AT WORKING PLACE ACT?", a: "It aims to protect women from sexual harassment at their workplaces." },
-            { q: "What does the PROHIBITION OF DOWRY HARASSMENT ACT address?", a: "It prohibits the giving or taking of dowry and penalizes related harassment." },
-            { q: "What is the purpose of the PROTECTION AND MAINTENANCE OF SENIOR CITIZENS ACT?", a: "It ensures the protection and maintenance of senior citizens by their children or relatives." },
-            { q: "Where can I find general information about Tamil Nadu Social Welfare schemes?", a: "Additional information regarding Tamil Nadu social welfare schemes can be obtained from the official website www.tnsocialwelfare.org." },
-            { q: "What should I do if my application is rejected?", a: "If an application for the Kalaignar Magalir Urimai Thogai Scheme is rejected, an SMS will be sent with the reason. Applicants can file an appeal within 30 days from the SMS receipt date through an e-sevai centre. Reapplication for rejected applicants or those who missed the initial filing also commenced on September 19, 2023, through e-sevai centres. For other schemes, it is advisable to refer to the specific scheme's guidelines or contact the relevant department directly." },
-            { q: "How can I provide feedback or register a grievance about a scheme?", a: "While not explicitly stated for all schemes, the primary channel for providing feedback or registering a grievance would be through the contact information provided for the respective departments or scheme offices, which typically includes phone numbers and email addresses." },
-            { q: "Are there any general guidelines I should follow when applying to government schemes?", a: "Yes, general guidelines include thoroughly checking eligibility criteria, keeping all required documents ready (such as Aadhaar, income certificates, and domicile proof), applying through official channels (whether online portals, designated local centers like ration shops or e-sevai centres, or educational institutions), and seeking assistance from designated support staff if needed." },
-            { q: "What is the general contact information for the Commissionerate of Social Welfare and Women Empowerment?", a: "The Commissionerate of Social Welfare is located at Lady Willingdon College Campus, Kamarajar Salai, Chennai-600005. Phone: +(91)-44-24351885, E-Mail: dswwomenwelfare@gmail.com." },
-            { q: "How can I contact the Social Welfare Department in Madurai District?", a: "The District Social Welfare and Women Empowerment Office in Madurai is located on the 3rd Floor, Collectorate New Building, Madurai – 625020. Telephone: 0452-2580259, Mail ID: dswomadurai@gmail.com." },
-            { q: "How can I contact the Tamil Nadu State Rural Livelihoods Mission (Mahalir Thittam) in Nilgiris?", a: "For Nilgiris district, the contact is 1B Block, Additional Collectorate Building, Finger Post, Udhagai, The Nilgiris. Telephone No: 0423-2444430, Mobile No: 9444094314." },
-            { q: "How can I contact the Project Director, Mahalir Thittam/TNSRLM in Kancheepuram?", a: "The Project Director, Mahalir Thitttam/TNSRLM, in Kancheepuram can be reached at Old DRDA Building, Collectorate Campus, Kancheepuram – 631 502. Office phone: 044-27236348, Email: dpiu_kpm@yahoo.com." },
-            { q: "How can I contact the Naan Mudhalvan UPSC Scholarship Scheme support?", a: "For inquiries specific to the Naan Mudhalvan UPSC Scholarship Scheme, you can call 9043710214 or 9043710211 (available 10:00 AM – 05:45 PM) or send an email to prelims.tn@naanmudhalvan.in." },
-            { q: "How can I contact the Integrated Child Development Services Scheme (ICDS) in Madurai?", a: "The District Programme Office, Integrated Child Development Services Scheme, 3rd Floor, Collectorate New Building, Madurai -625020. You can contact them by telephone at 0452-2533217 or via email at d623mdu@gmail.com." }
-        ];
+    <div class="card" id="patent-analysis" style="display:none">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,212,255,0.1)">📈</div>
+        <div><div class="card-title">Patent Portfolio Health</div></div>
+      </div>
+      <div id="patent-bars"></div>
+    </div>
+  </div>
 
-        const chatBody = document.getElementById('chat-body');
-        const userInput = document.getElementById('user-input');
-        const sendButton = document.getElementById('send-button');
-        const stopButton = document.getElementById('stop-button');
-        const recordButton = document.getElementById('record-button'); // New button reference
+  <!-- COPYRIGHT TAB -->
+  <div id="tab-copyright" class="tab-panel">
+    <div class="section-label">Copyright Material Inventory</div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(16,185,129,0.1)">©️</div>
+        <div><div class="card-title">Copyright Material — Enter counts per category</div><div class="card-subtitle">N = National, I = International</div></div>
+      </div>
+      <div class="grid-3">
+        <div class="form-group"><label>Conference Papers (N/I)</label><input type="number" id="c-conf" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Research Papers (N/I)</label><input type="number" id="c-research" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Books / Book Chapters</label><input type="number" id="c-book" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Graphic Designs</label><input type="number" id="c-graphic" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Charts / Posters</label><input type="number" id="c-charts" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Monograms</label><input type="number" id="c-mono" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Technical Bulletins</label><input type="number" id="c-tech" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Education CDs / Modules</label><input type="number" id="c-edu" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Video Materials</label><input type="number" id="c-video" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Manuals & Field Guides</label><input type="number" id="c-manual" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Databases</label><input type="number" id="c-db" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Photographs</label><input type="number" id="c-photo" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Musical Works</label><input type="number" id="c-music" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Films</label><input type="number" id="c-film" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Sound Recordings</label><input type="number" id="c-sound" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Other</label><input type="number" id="c-other" placeholder="0" oninput="calcCopyright()"></div>
+      </div>
+      <div class="metric-grid" style="margin-top:1rem">
+        <div class="metric-card blue"><span class="metric-value" id="c-total">0</span><span class="metric-label">Total Copyright Assets</span></div>
+        <div class="metric-card green"><span class="metric-value" id="c-academic">0</span><span class="metric-label">Academic Publications</span></div>
+        <div class="metric-card purple"><span class="metric-value" id="c-media">0</span><span class="metric-label">Media Assets</span></div>
+      </div>
+    </div>
 
-        // Function to add a message to the chat display
-        function addMessage(text, sender) {
-            const messageDiv = document.createElement('div');
-            messageDiv.classList.add('message', sender);
-            messageDiv.textContent = text;
-            chatBody.appendChild(messageDiv);
-            chatBody.scrollTop = chatBody.scrollHeight; // Scroll to bottom
-        }
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(124,58,237,0.1)">🔗</div>
+        <div><div class="card-title">Agreements & Trade Secrets</div></div>
+      </div>
+      <div class="grid-3">
+        <div class="form-group"><label>MTA (Material Transfer Agreements)</label><input type="number" id="ag-mta" placeholder="0"></div>
+        <div class="form-group"><label>Licensing Agreements</label><input type="number" id="ag-license" placeholder="0"></div>
+        <div class="form-group"><label>NDAs / Confidentiality Agreements</label><input type="number" id="ag-nda" placeholder="0"></div>
+        <div class="form-group"><label>Trade Secrets Documented</label><input type="number" id="ag-secret" placeholder="0"></div>
+        <div class="form-group"><label>Know-how Records</label><input type="number" id="ag-know" placeholder="0"></div>
+        <div class="form-group"><label>Industrial Collaborations</label><input type="number" id="ag-collab" placeholder="0"></div>
+      </div>
+    </div>
+  </div>
 
-        // Function to normalize text for comparison
-        function normalizeText(text) {
-            return text.toLowerCase().replace(/[^\w\s]/g, '').replace(/\s+/g, ' ').trim();
-        }
+  <!-- IPM STAGES TAB -->
+  <div id="tab-ipm-stages" class="tab-panel">
+    <div class="stage-row">
+      <span class="stage-pill stage-a">A — Pre IP Stage</span>
+      <span class="stage-pill stage-b">B — IP Stage</span>
+      <span class="stage-pill stage-c">C — Post IP Stage</span>
+      <span class="stage-pill stage-d">D — IP Acquisition</span>
+      <span class="stage-pill stage-e">E — IP Enforcement</span>
+    </div>
 
-        // Function to find the best answer
-        function findAnswer(question) {
-            const normalizedQuestion = normalizeText(question);
-            let bestMatch = null;
-            let highestScore = 0;
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(167,139,250,0.1); color:#a78bfa">A</div>
+          <div><div class="card-title">Pre IP Stage</div><div class="card-subtitle">Value Creation</div></div>
+        </div>
+        <div class="form-group"><label>IP Policy & Contract — in place?</label>
+          <select id="s-policy"><option value="2">Yes — Fully implemented</option><option value="1">Partial</option><option value="0">No</option></select>
+        </div>
+        <div class="form-group"><label>IP Security System — in place?</label>
+          <select id="s-security"><option value="2">Yes</option><option value="1">Partial</option><option value="0">No</option></select>
+        </div>
+        <div class="form-group"><label>Idea Generation Drivers (active programs)</label><input type="number" id="s-drivers" placeholder="0" min="0"></div>
+        <div class="form-group"><label>Idea Generation Process (formal?)</label>
+          <select id="s-gen-process"><option value="2">Yes — Documented</option><option value="1">Informal</option><option value="0">None</option></select>
+        </div>
+        <div class="form-group"><label>Idea Inventory (total ideas documented)</label><input type="number" id="s-idea-inv" placeholder="0"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(52,211,153,0.1); color:#34d399">B</div>
+          <div><div class="card-title">IP Stage</div><div class="card-subtitle">IP Management</div></div>
+        </div>
+        <div class="form-group"><label>Idea Selection Process</label>
+          <select id="s-selection"><option value="2">Formal, documented</option><option value="1">Informal</option><option value="0">None</option></select>
+        </div>
+        <div class="form-group"><label>IP Administrative Protocols</label>
+          <select id="s-admin"><option value="2">Fully implemented</option><option value="1">Partial</option><option value="0">None</option></select>
+        </div>
+        <div class="form-group"><label>IP Assessment System</label>
+          <select id="s-assess"><option value="2">Formal system in place</option><option value="1">Ad hoc</option><option value="0">None</option></select>
+        </div>
+        <div class="form-group"><label>IP Inventory (B) — no. of IPs being managed</label><input type="number" id="s-b-inv" placeholder="0"></div>
+      </div>
+    </div>
 
-            for (const item of qnaData) {
-                const normalizedQ = normalizeText(item.q);
-                let score = 0;
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(245,158,11,0.1); color:#f59e0b">C</div>
+          <div><div class="card-title">Post IP Stage</div><div class="card-subtitle">Value Extraction</div></div>
+        </div>
+        <div class="form-group"><label>IP Maintenance Process</label>
+          <select id="s-maint"><option value="2">Systematic</option><option value="1">Case-by-case</option><option value="0">None</option></select>
+        </div>
+        <div class="form-group"><label>IP Commercialisation Activities</label>
+          <select id="s-comm"><option value="2">Active</option><option value="1">Limited</option><option value="0">None</option></select>
+        </div>
+        <div class="form-group"><label>Commercialised IP count</label><input type="number" id="s-comm-count" placeholder="0"></div>
+        <div class="form-group"><label>Non-commercialised IP count</label><input type="number" id="s-noncomm-count" placeholder="0"></div>
+        <div class="form-group"><label>IP Inventory (C) — maintained IPs</label><input type="number" id="s-c-inv" placeholder="0"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(244,114,182,0.1); color:#f472b6">D+E</div>
+          <div><div class="card-title">Acquisition & Enforcement</div></div>
+        </div>
+        <div class="form-group"><label>Acquisition Need Assessment done?</label>
+          <select id="s-acq"><option value="2">Yes, regular</option><option value="1">Sometimes</option><option value="0">No</option></select>
+        </div>
+        <div class="form-group"><label>IP Inventory from Acquisition</label><input type="number" id="s-acq-inv" placeholder="0"></div>
+        <div class="form-group"><label>Acquired IP count</label><input type="number" id="s-acq-count" placeholder="0"></div>
+        <div class="form-group"><label>IP Enforcement mechanism</label>
+          <select id="s-enforce"><option value="2">Active enforcement</option><option value="1">Reactive only</option><option value="0">None</option></select>
+        </div>
+        <div class="form-group"><label>No. of Enforcement Actions taken</label><input type="number" id="s-enforce-count" placeholder="0"></div>
+      </div>
+    </div>
+  </div>
 
-                // Simple keyword matching (can be improved with more advanced NLP)
-                const questionWords = normalizedQuestion.split(' ');
-                const qnaWords = normalizedQ.split(' ');
+  <!-- VALUATION TAB -->
+  <div id="tab-valuation" class="tab-panel">
+    <div class="section-label">IP Valuation — Revenue & Cost Analysis</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(0,212,255,0.1)">💰</div>
+          <div><div class="card-title">Revenue from IP</div></div>
+        </div>
+        <div class="form-group"><label>Average Expected Revenue / Year</label><input type="number" id="v-expected" placeholder="0" oninput="calcValuation()"></div>
+        <div class="form-group"><label>Actual Revenue Generated / Year</label><input type="number" id="v-actual" placeholder="0" oninput="calcValuation()"></div>
+        <div class="form-group"><label>Revenue from Licensing</label><input type="number" id="v-licensing" placeholder="0" oninput="calcValuation()"></div>
+        <div class="form-group"><label>Revenue from In-house Application</label><input type="number" id="v-inhouse" placeholder="0" oninput="calcValuation()"></div>
+        <div class="form-group"><label>Revenue from Selling Patents</label><input type="number" id="v-sale" placeholder="0" oninput="calcValuation()"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(239,68,68,0.1)">📉</div>
+          <div><div class="card-title">Costs</div></div>
+        </div>
+        <div class="form-group"><label>Maintenance Cost / Year</label><input type="number" id="v-maint" placeholder="0" oninput="calcValuation()"></div>
+        <div class="form-group"><label>Initial Patent Application Cost</label><input type="number" id="v-init" placeholder="0" oninput="calcValuation()"></div>
+        <div class="form-group"><label>Budget Allocated for IP</label><input type="number" id="v-budget" placeholder="0" oninput="calcValuation()"></div>
+        <div class="form-group"><label>Currency</label>
+          <select id="v-currency">
+            <option>INR (₹)</option><option>USD ($)</option><option>EUR (€)</option><option>GBP (£)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="val-results">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(16,185,129,0.1)">📊</div>
+        <div><div class="card-title">Valuation Summary</div></div>
+      </div>
+      <div class="metric-grid">
+        <div class="metric-card green"><span class="metric-value" id="v-total-rev">0</span><span class="metric-label">Total Revenue</span></div>
+        <div class="metric-card amber"><span class="metric-value" id="v-total-cost">0</span><span class="metric-label">Total Cost</span></div>
+        <div class="metric-card blue"><span class="metric-value" id="v-net">0</span><span class="metric-label">Net IP Value</span></div>
+        <div class="metric-card purple"><span class="metric-value" id="v-roi">0%</span><span class="metric-label">ROI</span></div>
+      </div>
+      <div id="val-efficiency" style="margin-top:1rem"></div>
+    </div>
 
-                for (const word of questionWords) {
-                    if (qnaWords.includes(word)) {
-                        score++;
-                    }
-                }
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(124,58,237,0.1)">🏛️</div>
+        <div><div class="card-title">IP Life Cycle — Stage Assessment</div><div class="card-subtitle">Rate each stage 0–10</div></div>
+      </div>
+      <div id="lifecycle-sliders"></div>
+    </div>
+  </div>
 
-                // Prioritize exact matches or very close matches
-                if (normalizedQ === normalizedQuestion) {
-                    score += 100; // High score for exact match
-                } else if (normalizedQ.includes(normalizedQuestion) || normalizedQuestion.includes(normalizedQ)) {
-                    score += 50; // Bonus for substring match
-                }
+  <!-- POLICY TAB -->
+  <div id="tab-policy" class="tab-panel">
+    <div class="section-label">IP Policy Framework Checklist (15 Components)</div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,212,255,0.1)">📜</div>
+        <div><div class="card-title">IP Policy Components</div><div class="card-subtitle">Click to mark as implemented</div></div>
+      </div>
+      <div class="metric-grid">
+        <div class="metric-card blue"><span class="metric-value" id="policy-score">0/15</span><span class="metric-label">Policy Coverage</span></div>
+        <div class="metric-card green"><span class="metric-value" id="policy-pct">0%</span><span class="metric-label">Completeness</span></div>
+      </div>
+      <ul class="checklist" id="policy-checklist"></ul>
+    </div>
+  </div>
 
-                if (score > highestScore) {
-                    highestScore = score;
-                    bestMatch = item.a;
-                }
-            }
+  <!-- SCORE TAB -->
+  <div id="tab-score" class="tab-panel">
+    <div class="section-label">Overall IP Audit Score</div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,212,255,0.1)">🎯</div>
+        <div><div class="card-title">Score by Category</div></div>
+      </div>
+      <div id="score-bars"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="computeScore()">Calculate Audit Score</button>
+        <button class="btn btn-secondary" onclick="exportReport()">Export Report</button>
+      </div>
+    </div>
+    <div class="result-panel" id="result-panel" style="display:none">
+      <div class="result-label">Overall IP Audit Score</div>
+      <div class="result-score" id="final-score">0</div>
+      <div id="final-rating" class="result-rating"></div>
+      <div id="final-recommendations" style="margin-top:1.5rem; text-align:left; color:var(--muted); font-size:0.8rem; line-height:1.8;"></div>
+    </div>
+  </div>
+</div>
 
-            if (highestScore > 0) { // A threshold can be set here
-                return bestMatch;
-            }
-            return "I'm sorry, I couldn't find an answer to that specific question in my knowledge base. Please try rephrasing or asking about a different scheme.";
-        }
+<script>
+// Tab navigation
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
 
-        // Function to speak the text
-        function speakText(text) {
-            if ('speechSynthesis' in window) {
-                // Cancel any ongoing speech
-                window.speechSynthesis.cancel();
+// Metrics update
+function updateMetrics() {
+  const total = +v('total-patents') || 0;
+  const granted = +v('patents-granted') || 0;
+  const ideas = +v('total-ideas') || 0;
+  const inv = +v('num-inventors') || 0;
+  document.getElementById('m-patents').textContent = total;
+  document.getElementById('m-grant-rate').textContent = total ? Math.round((granted/total)*100)+'%' : '0%';
+  document.getElementById('m-ideas').textContent = ideas;
+  document.getElementById('m-inventors').textContent = inv;
+}
 
-                const utterance = new SpeechSynthesisUtterance(text);
-                // Optional: Set voice, pitch, rate
-                // const voices = window.speechSynthesis.getVoices();
-                // utterance.voice = voices.find(voice => voice.lang === 'en-IN'); // Try to find an Indian English voice
-                utterance.pitch = 1;
-                utterance.rate = 1;
+function v(id) { const el = document.getElementById(id); return el ? el.value : ''; }
 
-                window.speechSynthesis.speak(utterance);
-            } else {
-                console.warn("Speech Synthesis API not supported in this browser.");
-            }
-        }
+// Patent analysis
+function calcPatents() {
+  const total = +v('p-total') || 0;
+  const active = +v('p-active') || 0;
+  const licensed = +v('p-licensed') || 0;
+  const inhouse = +v('p-inhouse') || 0;
+  const sold = +v('p-sold') || 0;
+  const noncomm = +v('p-noncomm') || 0;
 
-        // --- Speech Recognition Logic ---
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        let recognition = null;
-        let isRecording = false;
+  if (!total) return;
+  const pa = document.getElementById('patent-analysis');
+  pa.style.display = 'block';
+  const bars = document.getElementById('patent-bars');
+  const metrics = [
+    { label: 'Active Patents', val: active, total, color: '#00d4ff' },
+    { label: 'Licensed', val: licensed, total: active||1, color: '#10b981' },
+    { label: 'In-house Commercialised', val: inhouse, total: active||1, color: '#7c3aed' },
+    { label: 'Sold', val: sold, total, color: '#f59e0b' },
+    { label: 'Non-commercialised', val: noncomm, total, color: '#ef4444' },
+  ];
+  bars.innerHTML = metrics.map(m => {
+    const pct = m.total ? Math.min(100, Math.round((m.val/m.total)*100)) : 0;
+    return `<div class="score-row">
+      <div class="score-label"><span>${m.label}</span><span style="color:${m.color}">${m.val} (${pct}%)</span></div>
+      <div class="score-bar-bg"><div class="score-bar" style="width:${pct}%;background:${m.color}"></div></div>
+    </div>`;
+  }).join('');
+}
 
-        if (SpeechRecognition) {
-            recognition = new SpeechRecognition();
-            recognition.continuous = false; // We want one question at a time
-            recognition.interimResults = true; // Show results as user speaks
-            recognition.lang = 'en-IN'; // Set language to Indian English for better accuracy
+// Copyright calc
+function calcCopyright() {
+  const ids = ['c-conf','c-research','c-book','c-graphic','c-charts','c-mono','c-tech','c-edu','c-video','c-manual','c-db','c-photo','c-music','c-film','c-sound','c-other'];
+  let total = 0;
+  ids.forEach(id => total += +v(id)||0);
+  const academic = (+v('c-conf')||0)+(+v('c-research')||0)+(+v('c-book')||0)+(+v('c-mono')||0)+(+v('c-tech')||0);
+  const media = (+v('c-video')||0)+(+v('c-photo')||0)+(+v('c-music')||0)+(+v('c-film')||0)+(+v('c-sound')||0);
+  document.getElementById('c-total').textContent = total;
+  document.getElementById('c-academic').textContent = academic;
+  document.getElementById('c-media').textContent = media;
+}
 
-            recognition.onstart = () => {
-                isRecording = true;
-                recordButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-                                        </svg> Recording...`;
-                recordButton.classList.remove('bg-green-600', 'hover:bg-green-700');
-                recordButton.classList.add('bg-red-500', 'hover:bg-red-600');
-                userInput.placeholder = 'Listening... Speak your question.';
-                userInput.disabled = true; // Disable typing while recording
-                sendButton.disabled = true;
-            };
+// Valuation calc
+function calcValuation() {
+  const rev = (+v('v-licensing')||0)+(+v('v-inhouse')||0)+(+v('v-sale')||0);
+  const actual = +v('v-actual')||0;
+  const totalRev = Math.max(rev, actual);
+  const cost = (+v('v-maint')||0)+(+v('v-init')||0);
+  const net = totalRev - cost;
+  const roi = cost ? Math.round((net/cost)*100) : 0;
+  
+  const fmt = n => {
+    if (Math.abs(n) >= 10000000) return (n/10000000).toFixed(1)+'Cr';
+    if (Math.abs(n) >= 100000) return (n/100000).toFixed(1)+'L';
+    if (Math.abs(n) >= 1000) return (n/1000).toFixed(1)+'K';
+    return n;
+  };
 
-            recognition.onresult = (event) => {
-                let interimTranscript = '';
-                let finalTranscript = '';
+  document.getElementById('v-total-rev').textContent = fmt(totalRev);
+  document.getElementById('v-total-cost').textContent = fmt(cost);
+  document.getElementById('v-net').textContent = fmt(net);
+  document.getElementById('v-roi').textContent = roi+'%';
 
-                for (let i = event.resultIndex; i < event.results.length; ++i) {
-                    const transcript = event.results[i][0].transcript;
-                    if (event.results[i].isFinal) {
-                        finalTranscript += transcript;
-                    } else {
-                        interimTranscript += transcript;
-                    }
-                }
-                userInput.value = finalTranscript || interimTranscript; // Display final or interim
-            };
+  const eff = document.getElementById('val-efficiency');
+  const exp = +v('v-expected')||0;
+  if (exp && actual) {
+    const pct = Math.round((actual/exp)*100);
+    eff.innerHTML = `<div class="score-row">
+      <div class="score-label"><span>Revenue vs. Expected</span><span style="color:${pct>=80?'#10b981':pct>=50?'#f59e0b':'#ef4444'}">${pct}%</span></div>
+      <div class="score-bar-bg"><div class="score-bar" style="width:${Math.min(100,pct)}%;background:${pct>=80?'#10b981':pct>=50?'#f59e0b':'#ef4444'}"></div></div>
+    </div>`;
+  }
+}
 
-            recognition.onerror = (event) => {
-                console.error('Speech recognition error:', event.error);
-                if (event.error === 'no-speech') {
-                    addMessage("No speech detected. Please try again.", 'assistant');
-                } else if (event.error === 'not-allowed') {
-                    addMessage("Microphone access denied. Please enable it in your browser settings.", 'assistant');
-                } else {
-                    addMessage(`Error during speech recognition: ${event.error}`, 'assistant');
-                }
-                resetRecognitionState();
-            };
+// Lifecycle sliders
+const stages = [
+  { id: 'lc-protecting', label: 'Protecting Decisions' },
+  { id: 'lc-valuation', label: 'Valuation' },
+  { id: 'lc-budget', label: 'Budgets & Maintenance Decisions' },
+  { id: 'lc-portfolio', label: 'Portfolio Maintenance' },
+  { id: 'lc-enforcement', label: 'Enforcement Decisions' },
+  { id: 'lc-competitive', label: 'Competitive Assessment' },
+  { id: 'lc-commercial', label: 'Commercialisation Decisions' },
+  { id: 'lc-business', label: 'Business & Market Strategy' },
+  { id: 'lc-innovation', label: 'Source of New Innovation' },
+];
 
-            recognition.onend = () => {
-                // If recording stopped, and there's a final transcript, process it
-                if (isRecording) { // Ensure it wasn't manually stopped by user
-                    if (userInput.value.trim() !== '') {
-                        sendButton.click(); // Automatically process the question
-                    }
-                }
-                resetRecognitionState();
-            };
+function buildSliders() {
+  const cont = document.getElementById('lifecycle-sliders');
+  cont.innerHTML = stages.map(s => `
+    <div class="score-row">
+      <div class="score-label"><span>${s.label}</span><span class="range-value" id="${s.id}-val">5</span></div>
+      <input type="range" id="${s.id}" min="0" max="10" value="5"
+        oninput="document.getElementById('${s.id}-val').textContent=this.value">
+    </div>
+  `).join('');
+}
 
-            recordButton.addEventListener('click', () => {
-                if (isRecording) {
-                    recognition.stop();
-                } else {
-                    try {
-                        recognition.start();
-                    } catch (e) {
-                        console.error("Error starting recognition:", e);
-                        addMessage("Could not start microphone. Please ensure it's connected and access is granted.", 'assistant');
-                        resetRecognitionState();
-                    }
-                }
-            });
-        } else {
-            recordButton.style.display = 'none'; // Hide button if API not supported
-            addMessage("Your browser does not support Web Speech Recognition API for voice input.", 'assistant');
-        }
+// Policy checklist
+const policyItems = [
+  'Ownership of intellectual property',
+  'Disclosure policy',
+  'Confidentiality',
+  'Organisational assessment of innovation(s) for protection',
+  'Obtaining IPR',
+  'Renewal of IP rights',
+  'Filing of application in foreign countries',
+  'Contracts and agreements',
+  'Technology transfer',
+  'Revenue sharing',
+  'Infringements, damages, liability, and indemnity insurance',
+  'Conflict of interest / conflict concerning inventorship',
+  'Dispute Resolution',
+  'Right to regulate policy',
+  'Jurisdiction',
+];
 
-        function resetRecognitionState() {
-            isRecording = false;
-            recordButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0 5 5 0 01-5 5 1 1 0 00-1 1v1a1 1 0 102 0v-1z" clip-rule="evenodd" />
-                                        <path fill-rule="evenodd" d="M11 15.059V17a1 1 0 11-2 0v-1.941A8.001 8.001 0 003 8a1 1 0 10-2 0 10 10 0 0110 9.959V18a1 1 0 102 0v-2.941A8.001 8.00078 0 0019 8a1 1 0 10-2 0 5 5 0 01-5 5H9a5 5 0 01-5-5 1 1 0 10-2 0 10 10 0 0010 7.059z" clip-rule="evenodd" />
-                                    </svg> Record`;
-            recordButton.classList.remove('bg-red-500', 'hover:bg-red-600');
-            recordButton.classList.add('bg-green-600', 'hover:bg-green-700');
-            userInput.placeholder = 'Type or speak your question here...';
-            userInput.disabled = false;
-            sendButton.disabled = false;
-        }
+function buildPolicy() {
+  const ul = document.getElementById('policy-checklist');
+  ul.innerHTML = policyItems.map((item, i) => `
+    <li>
+      <div class="check-box" id="chk-${i}" onclick="toggleCheck(${i})"></div>
+      <span class="check-num">${i+1}.</span>
+      <span class="check-text">${item}</span>
+    </li>
+  `).join('');
+}
 
-        // Event listener for the Send button
-        sendButton.addEventListener('click', () => {
-            const question = userInput.value.trim();
-            if (question) {
-                addMessage(question, 'user');
-                userInput.value = ''; // Clear input
+function toggleCheck(i) {
+  const el = document.getElementById('chk-'+i);
+  el.classList.toggle('checked');
+  el.textContent = el.classList.contains('checked') ? '✓' : '';
+  const checked = document.querySelectorAll('.check-box.checked').length;
+  document.getElementById('policy-score').textContent = checked+'/15';
+  document.getElementById('policy-pct').textContent = Math.round((checked/15)*100)+'%';
+}
 
-                const answer = findAnswer(question);
-                addMessage(answer, 'assistant');
-                speakText(answer);
-            }
-        });
+// Score computation
+function computeScore() {
+  // Patent score (0-25)
+  const total = +v('p-total')||0;
+  const active = +v('p-active')||0;
+  const licensed = +v('p-licensed')||0;
+  const inhouse = +v('p-inhouse')||0;
+  const patentScore = total > 0 ? Math.min(25, 
+    10 * (active/Math.max(total,1)) +
+    8 * ((licensed+inhouse)/Math.max(total,1)) +
+    7 * (+v('p-pct')>0 ? 1 : 0.5)
+  ) : 0;
 
-        // Event listener for Enter key in the input field
-        userInput.addEventListener('keypress', (event) => {
-            if (event.key === 'Enter') {
-                sendButton.click(); // Simulate click on send button
-            }
-        });
+  // Copyright score (0-15)
+  const cTotal = +document.getElementById('c-total').textContent || 0;
+  const copyrightScore = Math.min(15, cTotal * 0.3);
 
-        // Event listener for the Stop button (for speech output)
-        stopButton.addEventListener('click', () => {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel(); // Stop all speech
-            }
-        });
+  // Policy score (0-25)
+  const checked = document.querySelectorAll('.check-box.checked').length;
+  const policyScore = (checked/15) * 25;
 
-        // Initial welcome message (already in HTML, but can be spoken too)
-        // speakText("Hello! I'm your assistant for Tamil Nadu Women Empowerment Schemes. How can I help you today?");
-    </script>
+  // IPM stages score (0-20)
+  const stageScores = ['s-policy','s-security','s-gen-process','s-selection','s-admin','s-assess','s-maint','s-comm','s-acq','s-enforce']
+    .map(id => +v(id)||0).reduce((a,b)=>a+b, 0);
+  const stageScore = (stageScores / 20) * 20;
+
+  // Valuation / lifecycle score (0-15)
+  let lcTotal = 0;
+  stages.forEach(s => lcTotal += +v(s.id)||5);
+  const lcScore = (lcTotal / (stages.length * 10)) * 15;
+
+  const total_score = patentScore + copyrightScore + policyScore + stageScore + lcScore;
+  const pct = Math.min(100, Math.round(total_score));
+
+  // Render score bars
+  const sb = document.getElementById('score-bars');
+  const cats = [
+    { label: 'Patent Portfolio', score: patentScore, max: 25, color: '#00d4ff' },
+    { label: 'Copyright Assets', score: copyrightScore, max: 15, color: '#10b981' },
+    { label: 'IP Policy Framework', score: policyScore, max: 25, color: '#7c3aed' },
+    { label: 'IPM Stage Maturity', score: stageScore, max: 20, color: '#f59e0b' },
+    { label: 'IP Lifecycle Management', score: lcScore, max: 15, color: '#f472b6' },
+  ];
+  sb.innerHTML = cats.map(c => {
+    const p = Math.round((c.score/c.max)*100);
+    return `<div class="score-row">
+      <div class="score-label">
+        <span>${c.label}</span>
+        <span style="color:${c.color}">${c.score.toFixed(1)}/${c.max}</span>
+      </div>
+      <div class="score-bar-bg"><div class="score-bar" style="width:${p}%;background:${c.color}"></div></div>
+    </div>`;
+  }).join('');
+
+  // Show result
+  const panel = document.getElementById('result-panel');
+  panel.style.display = 'block';
+  document.getElementById('final-score').textContent = pct + '/100';
+
+  let rating, color, recs = [];
+  if (pct >= 80) {
+    rating = '🏆 Excellent IP Management'; color = '#10b981';
+    recs = ['Maintain and strengthen existing IP strategy.', 'Consider IP monetisation and global expansion.', 'Establish IP as a strategic business asset.'];
+  } else if (pct >= 60) {
+    rating = '✅ Good IP Portfolio'; color = '#00d4ff';
+    recs = ['Improve commercialisation of idle IP.', 'Strengthen the IP policy framework coverage.', 'Increase enforcement activities.'];
+  } else if (pct >= 40) {
+    rating = '⚠️ Developing IP Capability'; color = '#f59e0b';
+    recs = ['Implement formal IP policy framework.', 'Create a systematic IP assessment process.', 'Focus on documenting and protecting existing IP.'];
+  } else {
+    rating = '🔴 IP Management Needs Attention'; color = '#ef4444';
+    recs = ['Start with an IP audit and inventory creation.', 'Develop a basic IP policy.', 'Identify and protect key innovations.', 'Engage an IP professional/attorney.'];
+  }
+  document.getElementById('final-rating').textContent = rating;
+  document.getElementById('final-rating').style.color = color;
+  document.getElementById('final-recommendations').innerHTML = '<strong style="color:var(--text);display:block;margin-bottom:0.5rem">Recommendations:</strong>' + recs.map(r => '→ ' + r).join('<br>');
+}
+
+function exportReport() {
+  const org = v('org-name') || 'Organisation';
+  const year = v('audit-year') || new Date().getFullYear();
+  const scoreEl = document.getElementById('final-score');
+  const ratingEl = document.getElementById('final-rating');
+  const score = scoreEl ? scoreEl.textContent : 'Not calculated';
+  const rating = ratingEl ? ratingEl.textContent : '';
+  const checked = document.querySelectorAll('.check-box.checked').length;
+
+  const content = `IP AUDIT REPORT
+===========================================
+Organisation: ${org}
+Audit Year: ${year}
+Generated: ${new Date().toLocaleDateString()}
+
+PATENT PORTFOLIO
+-----------------
+Total Patents Filed: ${v('p-total')||0}
+PCT Applications: ${v('p-pct')||0}
+Indian Applications: ${v('p-india')||0}
+Active Patents: ${v('p-active')||0}
+Licensed: ${v('p-licensed')||0}
+In-house Commercialised: ${v('p-inhouse')||0}
+
+COPYRIGHT ASSETS
+-----------------
+Total Copyright Material: ${document.getElementById('c-total').textContent}
+
+AGREEMENTS & TRADE SECRETS
+----------------------------
+MTAs: ${v('ag-mta')||0}
+Licensing Agreements: ${v('ag-license')||0}
+NDAs: ${v('ag-nda')||0}
+
+IP POLICY
+-----------
+Policy Components Implemented: ${checked}/15
+
+VALUATION
+-----------
+Actual Revenue/Year: ${v('v-actual')||0}
+Total Cost: ${(+v('v-maint')||0)+(+v('v-init')||0)}
+Net IP Value: ${document.getElementById('v-net').textContent}
+ROI: ${document.getElementById('v-roi').textContent}
+
+OVERALL AUDIT SCORE: ${score}
+RATING: ${rating}
+===========================================`;
+
+  const blob = new Blob([content], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `IP_Audit_Report_${org}_${year}.txt`;
+  a.click();
+}
+
+// Init
+buildSliders();
+buildPolicy();
+</script>
 </body>
 </html>
