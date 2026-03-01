@@ -3,446 +3,541 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IP Audit Calculator</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<title>IP Audit & Strategy Calculator v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0a0f1e;
-    --surface: #111827;
-    --surface2: #1a2235;
-    --border: #1e3a5f;
-    --accent: #00d4ff;
-    --accent2: #7c3aed;
-    --accent3: #10b981;
-    --accent4: #f59e0b;
-    --text: #e2e8f0;
-    --muted: #64748b;
-    --danger: #ef4444;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'DM Mono', monospace;
-    min-height: 100vh;
-  }
-  .grid-bg {
-    position: fixed; inset: 0; z-index: 0;
-    background-image: 
-      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none;
-  }
-  .container { max-width: 1200px; margin: 0 auto; padding: 2rem; position: relative; z-index: 1; }
+:root {
+  --bg: #060b14;
+  --surface: #0d1520;
+  --surface2: #131e2e;
+  --surface3: #1a2740;
+  --border: #1e3352;
+  --border2: #243d63;
+  --cyan: #00d4ff;
+  --purple: #7c3aed;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --pink: #f472b6;
+  --red: #ef4444;
+  --text: #e2e8f0;
+  --muted: #5a7a9a;
+  --muted2: #8aaacb;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden}
 
-  header {
-    text-align: center;
-    padding: 3rem 0 2rem;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 2.5rem;
-  }
-  .header-tag {
-    display: inline-block;
-    background: rgba(0,212,255,0.1);
-    border: 1px solid rgba(0,212,255,0.3);
-    color: var(--accent);
-    font-size: 0.7rem;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    padding: 0.3rem 1rem;
-    border-radius: 2px;
-    margin-bottom: 1rem;
-  }
-  h1 {
-    font-family: 'Syne', sans-serif;
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 800;
-    background: linear-gradient(135deg, #00d4ff, #7c3aed);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    line-height: 1.1;
-    margin-bottom: 0.5rem;
-  }
-  .subtitle { color: var(--muted); font-size: 0.85rem; }
+/* Animated background */
+.bg-orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;opacity:0.12}
+.bg-orb1{width:600px;height:600px;background:var(--purple);top:-200px;left:-200px;animation:drift 20s ease-in-out infinite alternate}
+.bg-orb2{width:500px;height:500px;background:var(--cyan);bottom:-150px;right:-100px;animation:drift 25s ease-in-out infinite alternate-reverse}
+.bg-orb3{width:300px;height:300px;background:var(--green);top:50%;left:50%;animation:drift 18s ease-in-out infinite alternate;opacity:0.07}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(40px,30px) scale(1.1)}}
 
-  /* Tabs */
-  .tabs {
-    display: flex; gap: 0.5rem; flex-wrap: wrap;
-    margin-bottom: 2rem;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 0;
-  }
-  .tab-btn {
-    background: none; border: none; cursor: pointer;
-    color: var(--muted);
-    font-family: 'Syne', sans-serif;
-    font-size: 0.8rem; font-weight: 600;
-    letter-spacing: 0.05em;
-    padding: 0.75rem 1.25rem;
-    border-bottom: 2px solid transparent;
-    transition: all 0.2s;
-    text-transform: uppercase;
-  }
-  .tab-btn:hover { color: var(--text); }
-  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.grid-lines{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,212,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.025) 1px,transparent 1px);
+  background-size:50px 50px}
 
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; animation: fadeIn 0.3s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.container{max-width:1280px;margin:0 auto;padding:2rem;position:relative;z-index:1}
 
-  /* Cards */
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 1.5rem;
-    margin-bottom: 1.5rem;
-  }
-  .card-header {
-    display: flex; align-items: center; gap: 0.75rem;
-    margin-bottom: 1.25rem;
-  }
-  .card-icon {
-    width: 36px; height: 36px; border-radius: 6px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1rem;
-  }
-  .card-title {
-    font-family: 'Syne', sans-serif;
-    font-size: 1rem; font-weight: 700;
-    color: var(--text);
-  }
-  .card-subtitle { color: var(--muted); font-size: 0.75rem; }
+/* HEADER */
+header{padding:3.5rem 0 2.5rem;border-bottom:1px solid var(--border);margin-bottom:0;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.2);color:var(--cyan);font-size:0.65rem;letter-spacing:0.35em;text-transform:uppercase;padding:0.35rem 1.2rem;border-radius:2px;margin-bottom:1.25rem}
+.eyebrow::before{content:'';width:6px;height:6px;background:var(--cyan);border-radius:50%;animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.7)}}
+h1{font-family:'Syne',sans-serif;font-size:clamp(2.2rem,5vw,3.8rem);font-weight:800;letter-spacing:-0.02em;line-height:1.05;margin-bottom:0.6rem}
+.h1-line1{background:linear-gradient(135deg,#e2e8f0,#94a3b8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.h1-line2{background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{color:var(--muted2);font-size:0.8rem;max-width:500px;margin:0 auto;line-height:1.7}
 
-  /* Grid layouts */
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
-  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+/* SETUP STRIP */
+.setup-strip{background:var(--surface);border-bottom:1px solid var(--border);padding:1.25rem 2rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);background:rgba(13,21,32,0.9)}
+.setup-field label{display:block;font-size:0.6rem;color:var(--muted);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:0.3rem}
+.setup-field input,.setup-field select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:3px;color:var(--text);font-family:'DM Mono',monospace;font-size:0.78rem;padding:0.45rem 0.7rem;outline:none;transition:border-color 0.2s}
+.setup-field input:focus,.setup-field select:focus{border-color:var(--cyan)}
+select option{background:var(--surface2)}
 
-  /* Form elements */
-  .form-group { margin-bottom: 1rem; }
-  label {
-    display: block;
-    font-size: 0.72rem;
-    color: var(--muted);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-bottom: 0.4rem;
-  }
-  input[type="number"], input[type="text"], select, textarea {
-    width: 100%;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    color: var(--text);
-    font-family: 'DM Mono', monospace;
-    font-size: 0.85rem;
-    padding: 0.6rem 0.8rem;
-    transition: border-color 0.2s;
-    outline: none;
-  }
-  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-  select option { background: var(--surface2); }
+/* WEIGHT NOTICE */
+.weight-banner{background:linear-gradient(135deg,rgba(124,58,237,0.1),rgba(0,212,255,0.05));border:1px solid rgba(124,58,237,0.25);border-radius:6px;padding:0.75rem 1.25rem;font-size:0.75rem;color:var(--muted2);margin:1.5rem 0 0;display:flex;align-items:center;gap:0.75rem}
+.weight-banner strong{color:var(--purple)}
 
-  /* Metrics */
-  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-  .metric-card {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 1rem;
-    text-align: center;
-    position: relative; overflow: hidden;
-  }
-  .metric-card::before {
-    content: '';
-    position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  }
-  .metric-card.blue::before { background: var(--accent); }
-  .metric-card.purple::before { background: var(--accent2); }
-  .metric-card.green::before { background: var(--accent3); }
-  .metric-card.amber::before { background: var(--accent4); }
-  .metric-value {
-    font-family: 'Syne', sans-serif;
-    font-size: 2rem; font-weight: 800;
-    display: block;
-  }
-  .metric-label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; }
+/* DUAL MODE TOGGLE */
+.mode-toggle{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:3px;gap:3px;margin:1.5rem 0;width:fit-content}
+.mode-btn{padding:0.5rem 1.5rem;border-radius:2px;font-family:'Syne',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:all 0.2s}
+.mode-btn.active{background:var(--cyan);color:#000}
 
-  /* Score bars */
-  .score-row { margin-bottom: 0.75rem; }
-  .score-label { display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 0.3rem; }
-  .score-bar-bg { background: var(--surface2); border-radius: 2px; height: 6px; overflow: hidden; }
-  .score-bar { height: 100%; border-radius: 2px; transition: width 0.8s ease; }
+/* TABS */
+.tabs-outer{margin:1.5rem 0 0}
+.tab-nav{display:flex;gap:0;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tab-nav::-webkit-scrollbar{display:none}
+.tab-btn{background:none;border:none;cursor:pointer;color:var(--muted);font-family:'Syne',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.08em;padding:0.85rem 1.4rem;border-bottom:2px solid transparent;transition:all 0.2s;text-transform:uppercase;white-space:nowrap;position:relative}
+.tab-btn:hover{color:var(--muted2)}
+.tab-btn.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+.tab-badge{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--amber);opacity:0}
+.tab-badge.warn{opacity:1}
 
-  /* Buttons */
-  .btn {
-    padding: 0.65rem 1.5rem;
-    border-radius: 4px;
-    font-family: 'Syne', sans-serif;
-    font-size: 0.8rem; font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer; border: none;
-    transition: all 0.2s;
-  }
-  .btn-primary { background: var(--accent); color: #000; }
-  .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
-  .btn-secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
-  .btn-secondary:hover { background: rgba(0,212,255,0.1); }
-  .btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.tab-panel{display:none;animation:fadeUp 0.25s ease}
+.tab-panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
-  /* Table */
-  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-  th {
-    background: var(--surface2);
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-size: 0.68rem;
-    padding: 0.6rem 0.75rem;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-  }
-  td { padding: 0.6rem 0.75rem; border-bottom: 1px solid rgba(30,58,95,0.4); }
-  tr:hover td { background: rgba(0,212,255,0.03); }
-  .badge {
-    display: inline-block;
-    padding: 0.15rem 0.5rem;
-    border-radius: 2px;
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-  }
-  .badge-green { background: rgba(16,185,129,0.15); color: var(--accent3); border: 1px solid rgba(16,185,129,0.3); }
-  .badge-amber { background: rgba(245,158,11,0.15); color: var(--accent4); border: 1px solid rgba(245,158,11,0.3); }
-  .badge-red { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
-  .badge-blue { background: rgba(0,212,255,0.12); color: var(--accent); border: 1px solid rgba(0,212,255,0.3); }
+/* LAYOUT */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0.85rem}
 
-  /* Checklist */
-  .checklist { list-style: none; }
-  .checklist li {
-    display: flex; align-items: flex-start; gap: 0.75rem;
-    padding: 0.6rem 0;
-    border-bottom: 1px solid rgba(30,58,95,0.4);
-    font-size: 0.82rem;
-  }
-  .checklist li:last-child { border-bottom: none; }
-  .check-box {
-    width: 18px; height: 18px; min-width: 18px;
-    border-radius: 3px; border: 1px solid var(--border);
-    background: var(--surface2);
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-    transition: all 0.2s; font-size: 0.7rem;
-  }
-  .check-box.checked { background: var(--accent3); border-color: var(--accent3); color: #000; }
-  .check-text { flex: 1; }
-  .check-num { color: var(--muted); font-size: 0.7rem; min-width: 20px; }
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin-bottom:1.5rem;transition:border-color 0.2s}
+.card:hover{border-color:var(--border2)}
+.card-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1.25rem}
+.card-icon{width:34px;height:34px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0}
+.card-title{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;color:var(--text)}
+.card-sub{color:var(--muted);font-size:0.7rem;margin-top:1px}
 
-  /* Stage pills */
-  .stage-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
-  .stage-pill {
-    padding: 0.4rem 1rem; border-radius: 20px;
-    font-size: 0.72rem; font-weight: 600;
-    border: 1px solid; cursor: default;
-    font-family: 'Syne', sans-serif;
-    letter-spacing: 0.05em;
-  }
-  .stage-a { color: #a78bfa; border-color: rgba(167,139,250,0.4); background: rgba(167,139,250,0.08); }
-  .stage-b { color: #34d399; border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.08); }
-  .stage-c { color: var(--accent4); border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.08); }
-  .stage-d { color: #f472b6; border-color: rgba(244,114,182,0.4); background: rgba(244,114,182,0.08); }
-  .stage-e { color: var(--accent); border-color: rgba(0,212,255,0.4); background: rgba(0,212,255,0.08); }
+/* SECTION LABELS */
+.section-label{font-family:'Syne',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.3em;text-transform:uppercase;color:var(--cyan);margin:2rem 0 1rem;display:flex;align-items:center;gap:0.6rem}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
 
-  /* Result panel */
-  .result-panel {
-    background: linear-gradient(135deg, rgba(0,212,255,0.05), rgba(124,58,237,0.05));
-    border: 1px solid rgba(0,212,255,0.2);
-    border-radius: 8px; padding: 2rem;
-    text-align: center; margin-top: 1.5rem;
-  }
-  .result-score {
-    font-family: 'Syne', sans-serif;
-    font-size: 4rem; font-weight: 800;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  }
-  .result-label { color: var(--muted); font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.5rem; }
-  .result-rating {
-    font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700;
-    margin-top: 0.5rem;
-  }
+/* FORMS */
+.form-group{margin-bottom:1rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+label{display:block;font-size:0.65rem;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:0.35rem}
+.label-with-tip{display:flex;align-items:center;gap:0.4rem}
+.tip-icon{width:14px;height:14px;border-radius:50%;background:rgba(0,212,255,0.15);border:1px solid rgba(0,212,255,0.3);color:var(--cyan);font-size:0.55rem;display:inline-flex;align-items:center;justify-content:center;cursor:help;flex-shrink:0;position:relative}
+.tip-icon:hover .tip-popup{display:block}
+.tip-popup{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--surface3);border:1px solid var(--border2);border-radius:4px;padding:0.5rem 0.75rem;font-size:0.68rem;color:var(--muted2);width:200px;z-index:200;line-height:1.5;text-transform:none;letter-spacing:0;font-family:'DM Mono',monospace}
+input[type="number"],input[type="text"],select,textarea{
+  width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:3px;color:var(--text);
+  font-family:'DM Mono',monospace;font-size:0.82rem;padding:0.55rem 0.75rem;outline:none;transition:border-color 0.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
+input::placeholder{color:var(--muted)}
 
-  /* Section divider */
-  .section-label {
-    font-family: 'Syne', sans-serif;
-    font-size: 0.7rem; font-weight: 700;
-    letter-spacing: 0.3em; text-transform: uppercase;
-    color: var(--accent); margin-bottom: 1rem;
-    display: flex; align-items: center; gap: 0.5rem;
-  }
-  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+/* SELECT WITH COLORS */
+.select-wrap{position:relative}
+.select-indicator{width:8px;height:8px;border-radius:50%;position:absolute;right:32px;top:50%;transform:translateY(-50%);pointer-events:none;transition:background 0.3s}
 
-  input[type="range"] {
-    -webkit-appearance: none; appearance: none;
-    width: 100%; height: 4px;
-    background: var(--surface2);
-    border-radius: 2px; outline: none;
-    border: none; padding: 0;
-  }
-  input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 14px; height: 14px; border-radius: 50%;
-    background: var(--accent); cursor: pointer;
-  }
-  .range-value { text-align: right; color: var(--accent); font-size: 0.85rem; font-weight: 600; }
+/* METRICS */
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.85rem;margin-bottom:1.5rem}
+.metric-card{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:1rem;text-align:center;position:relative;overflow:hidden;transition:transform 0.2s,border-color 0.2s}
+.metric-card:hover{transform:translateY(-2px);border-color:var(--border2)}
+.metric-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;transition:opacity 0.3s}
+.mc-cyan::before{background:var(--cyan)}
+.mc-purple::before{background:var(--purple)}
+.mc-green::before{background:var(--green)}
+.mc-amber::before{background:var(--amber)}
+.mc-red::before{background:var(--red)}
+.metric-value{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;display:block;line-height:1}
+.metric-label{color:var(--muted);font-size:0.62rem;text-transform:uppercase;letter-spacing:0.1em;margin-top:0.3rem;display:block}
+.metric-sub{font-size:0.65rem;color:var(--muted);margin-top:0.2rem;display:block}
 
-  @media (max-width: 640px) {
-    .container { padding: 1rem; }
-    .metric-grid { grid-template-columns: repeat(2, 1fr); }
-  }
+/* SCORE BARS */
+.score-row{margin-bottom:0.85rem}
+.score-header{display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;margin-bottom:0.35rem}
+.score-name{color:var(--muted2)}
+.score-val{}
+.bar-bg{background:var(--surface2);border-radius:3px;height:7px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:3px;transition:width 1s cubic-bezier(0.4,0,0.2,1)}
+.bar-fill.red{background:var(--red)}
+.bar-fill.amber{background:var(--amber)}
+.bar-fill.green{background:var(--green)}
+.bar-fill.cyan{background:var(--cyan)}
+
+/* RISK TAGS */
+.risk-impact{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:3px;padding:0.5rem 0.75rem;font-size:0.7rem;color:#f87171;margin-top:0.4rem;display:none}
+.risk-impact.visible{display:block}
+.risk-impact::before{content:'⚠ Risk: '}
+
+/* CHECKLIST */
+.checklist{list-style:none}
+.checklist li{display:flex;align-items:flex-start;gap:0.75rem;padding:0.65rem 0;border-bottom:1px solid rgba(30,51,82,0.6);font-size:0.8rem;transition:background 0.2s;border-radius:3px}
+.checklist li:last-child{border-bottom:none}
+.checklist li:hover{background:rgba(0,212,255,0.02)}
+.check-box{width:18px;height:18px;min-width:18px;border-radius:3px;border:1px solid var(--border2);background:var(--surface2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-size:0.68rem;margin-top:1px}
+.check-box.checked{background:var(--green);border-color:var(--green);color:#000}
+.check-num{color:var(--muted);font-size:0.65rem;min-width:22px;margin-top:2px}
+.check-label{flex:1}
+.check-title{color:var(--text);line-height:1.4}
+.check-risk{font-size:0.68rem;color:var(--muted);margin-top:0.15rem;font-style:italic}
+
+/* BADGES */
+.badge{display:inline-block;padding:0.18rem 0.55rem;border-radius:2px;font-size:0.62rem;font-weight:600;letter-spacing:0.05em}
+.badge-green{background:rgba(16,185,129,0.12);color:var(--green);border:1px solid rgba(16,185,129,0.25)}
+.badge-amber{background:rgba(245,158,11,0.12);color:var(--amber);border:1px solid rgba(245,158,11,0.25)}
+.badge-red{background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.25)}
+.badge-cyan{background:rgba(0,212,255,0.1);color:var(--cyan);border:1px solid rgba(0,212,255,0.25)}
+.badge-purple{background:rgba(124,58,237,0.1);color:#a78bfa;border:1px solid rgba(124,58,237,0.25)}
+
+/* BUTTONS */
+.btn{padding:0.65rem 1.6rem;border-radius:3px;font-family:'Syne',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;border:none;transition:all 0.2s}
+.btn-primary{background:var(--cyan);color:#000}
+.btn-primary:hover{opacity:0.85;transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--cyan);border:1px solid rgba(0,212,255,0.3)}
+.btn-ghost:hover{background:rgba(0,212,255,0.08)}
+.btn-row{display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.5rem}
+
+/* RANGE SLIDERS */
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:var(--surface2);border-radius:2px;outline:none;border:none;padding:0}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--cyan);cursor:pointer;transition:transform 0.2s}
+input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+.range-row{margin-bottom:1rem}
+.range-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem}
+.range-label{font-size:0.73rem;color:var(--muted2)}
+.range-val{font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:700;min-width:20px;text-align:right}
+
+/* STRATEGY CALLOUTS */
+.callout{border-radius:6px;padding:0.85rem 1.1rem;font-size:0.75rem;line-height:1.65;margin-top:0.75rem;border-left:3px solid}
+.callout-info{background:rgba(0,212,255,0.05);border-color:var(--cyan);color:var(--muted2)}
+.callout-warn{background:rgba(245,158,11,0.06);border-color:var(--amber);color:#d4a04a}
+.callout-danger{background:rgba(239,68,68,0.06);border-color:var(--red);color:#f87171}
+.callout-success{background:rgba(16,185,129,0.06);border-color:var(--green);color:#4ade80}
+.callout strong{color:inherit;display:block;margin-bottom:0.2rem}
+
+/* RESULTS PANEL */
+.result-panel{background:linear-gradient(135deg,rgba(0,212,255,0.06),rgba(124,58,237,0.06));border:1px solid rgba(0,212,255,0.2);border-radius:10px;padding:2.5rem;margin-top:1.5rem;position:relative;overflow:hidden}
+.result-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink))}
+.result-top{display:grid;grid-template-columns:auto 1fr;gap:3rem;align-items:start;margin-bottom:2rem}
+.score-display{text-align:center}
+.score-big{font-family:'Syne',sans-serif;font-size:5rem;font-weight:800;line-height:1;background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.score-denom{font-size:1.5rem;color:var(--muted);font-weight:400}
+.score-rating{font-family:'Instrument Serif',serif;font-size:1.2rem;font-style:italic;margin-top:0.25rem}
+.score-sublabel{font-size:0.65rem;color:var(--muted);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:0.25rem}
+.recs-grid{display:grid;gap:0.75rem}
+.rec-item{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:0.75rem 1rem;font-size:0.76rem;color:var(--muted2);line-height:1.5;display:flex;gap:0.75rem;align-items:flex-start}
+.rec-arrow{color:var(--cyan);flex-shrink:0;margin-top:1px}
+
+/* AUDIT vs STRATEGY tabs within tabs */
+.inner-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:1.5rem}
+.inner-tab{background:none;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:0.1em;color:var(--muted);padding:0.65rem 1.1rem;border-bottom:2px solid transparent;transition:all 0.2s;text-transform:uppercase}
+.inner-tab.active{color:var(--purple);border-bottom-color:var(--purple)}
+.inner-panel{display:none}
+.inner-panel.active{display:block;animation:fadeUp 0.2s ease}
+
+/* WEIGHT EDITOR */
+.weight-editor{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:1.25rem;margin-bottom:1.5rem}
+.weight-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.75rem;font-size:0.78rem}
+.weight-name{flex:1;color:var(--muted2)}
+.weight-val{font-family:'Syne',sans-serif;font-weight:700;font-size:0.85rem;min-width:35px;text-align:center}
+.weight-bar-input{flex:2}
+
+/* STAGE PILLS */
+.stage-pills{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.stage-pill{padding:0.35rem 0.9rem;border-radius:20px;font-size:0.68rem;font-weight:600;border:1px solid;font-family:'Syne',sans-serif;letter-spacing:0.04em}
+
+/* PROGRESS INDICATOR */
+.progress-bar-outer{background:var(--surface2);border-radius:2px;height:4px;margin-bottom:1rem;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:2px;transition:width 0.5s ease}
+
+/* READINESS vs AUDIT dual display */
+.dual-score-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.5rem}
+.dual-score-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.5rem;text-align:center}
+.dual-score-title{font-family:'Syne',sans-serif;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:1rem}
+.dual-score-num{font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;line-height:1}
+.dual-sub{font-size:0.7rem;color:var(--muted);margin-top:0.5rem}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:0.77rem}
+th{background:var(--surface2);color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;font-size:0.62rem;padding:0.6rem 0.85rem;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:0.65rem 0.85rem;border-bottom:1px solid rgba(30,51,82,0.4);color:var(--muted2)}
+tr:hover td{background:rgba(0,212,255,0.02)}
+.td-highlight{color:var(--text)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .result-top{grid-template-columns:1fr;gap:1.5rem}
+  .dual-score-grid{grid-template-columns:1fr}
+  .score-big{font-size:3.5rem}
+  .setup-strip{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){
+  .container{padding:1rem}
+  .setup-strip{grid-template-columns:1fr;padding:1rem}
+  .metric-grid{grid-template-columns:repeat(2,1fr)}
+}
 </style>
 </head>
 <body>
-<div class="grid-bg"></div>
+
+<div class="bg-orb bg-orb1"></div>
+<div class="bg-orb bg-orb2"></div>
+<div class="bg-orb bg-orb3"></div>
+<div class="grid-lines"></div>
+
 <div class="container">
-  <header>
-    <div class="header-tag">Intellectual Property Management</div>
-    <h1>IP Audit Calculator</h1>
-    <p class="subtitle">Comprehensive IP portfolio assessment across all lifecycle stages</p>
-  </header>
 
-  <div class="tabs">
-    <button class="tab-btn active" onclick="showTab('overview')">Overview</button>
-    <button class="tab-btn" onclick="showTab('patents')">Patents</button>
-    <button class="tab-btn" onclick="showTab('copyright')">Copyright</button>
-    <button class="tab-btn" onclick="showTab('ipm-stages')">IPM Stages</button>
-    <button class="tab-btn" onclick="showTab('valuation')">Valuation</button>
-    <button class="tab-btn" onclick="showTab('policy')">IP Policy</button>
-    <button class="tab-btn" onclick="showTab('score')">Audit Score</button>
+<!-- HEADER -->
+<header>
+  <div class="eyebrow">Intellectual Property Management</div>
+  <h1><span class="h1-line1">IP Audit &amp;</span><br><span class="h1-line2">Strategy Calculator</span></h1>
+  <p class="subtitle">Comprehensive portfolio assessment · Risk impact analysis · Weighted scoring · Readiness benchmarking</p>
+</header>
+
+<!-- STICKY SETUP -->
+<div class="setup-strip">
+  <div class="setup-field">
+    <label>Organisation</label>
+    <input type="text" id="org-name" placeholder="Your organisation">
+  </div>
+  <div class="setup-field">
+    <label>Sector / Industry</label>
+    <select id="sector" onchange="onSectorChange()">
+      <option value="pharma">Pharmaceuticals &amp; Biotech</option>
+      <option value="tech">Technology &amp; Software</option>
+      <option value="manufacturing">Manufacturing</option>
+      <option value="agri">Agriculture</option>
+      <option value="academic">Academic / Research</option>
+      <option value="healthcare">Healthcare</option>
+      <option value="energy">Energy</option>
+      <option value="other">Other</option>
+    </select>
+  </div>
+  <div class="setup-field">
+    <label>Audit Year</label>
+    <input type="number" id="audit-year" value="2024" min="2000" max="2030">
+  </div>
+  <div class="setup-field">
+    <label>R&amp;D Budget</label>
+    <input type="number" id="rd-budget" placeholder="0">
+  </div>
+  <div class="setup-field">
+    <label>Currency</label>
+    <select id="currency">
+      <option>INR (₹)</option><option>USD ($)</option><option>EUR (€)</option><option>GBP (£)</option>
+    </select>
+  </div>
+</div>
+
+<!-- WEIGHT BANNER -->
+<div class="weight-banner" id="weight-banner">
+  <span>⚖</span>
+  <span><strong id="weight-msg">Pharma / Biotech weights applied</strong> — Patent portfolio weighted highest (35%). Change your sector above to auto-adjust scoring weights, or customise manually in the Score tab.</span>
+</div>
+
+<!-- MAIN TABS -->
+<div class="tabs-outer">
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('overview',this)">Overview</button>
+    <button class="tab-btn" onclick="switchTab('patents',this)">Patents<div class="tab-badge" id="badge-patents"></div></button>
+    <button class="tab-btn" onclick="switchTab('trademarks',this)">Trademarks</button>
+    <button class="tab-btn" onclick="switchTab('copyright',this)">Copyright &amp; Agreements</button>
+    <button class="tab-btn" onclick="switchTab('tradesecrets',this)">Trade Secrets</button>
+    <button class="tab-btn" onclick="switchTab('ipmstages',this)">IPM Stages</button>
+    <button class="tab-btn" onclick="switchTab('valuation',this)">Valuation</button>
+    <button class="tab-btn" onclick="switchTab('policy',this)">IP Policy</button>
+    <button class="tab-btn" onclick="switchTab('score',this)">Audit Score</button>
   </div>
 
-  <!-- OVERVIEW TAB -->
+  <!-- ====== OVERVIEW ====== -->
   <div id="tab-overview" class="tab-panel active">
-    <div class="section-label">Organisation Profile</div>
+    <br>
     <div class="grid-2">
       <div class="card">
         <div class="card-header">
-          <div class="card-icon" style="background:rgba(0,212,255,0.1)">🏢</div>
-          <div><div class="card-title">Organisation Details</div></div>
+          <div class="card-icon" style="background:rgba(0,212,255,0.1)">📊</div>
+          <div><div class="card-title">Portfolio Summary</div><div class="card-sub">Top-level inventory counts</div></div>
         </div>
-        <div class="form-group"><label>Organisation Name</label><input type="text" id="org-name" placeholder="Enter organisation name"></div>
-        <div class="form-group"><label>Audit Period (Year)</label><input type="number" id="audit-year" value="2024" min="2000" max="2030"></div>
-        <div class="form-group"><label>Sector / Industry</label>
-          <select id="sector">
-            <option>Pharmaceuticals & Biotech</option>
-            <option>Technology & Software</option>
-            <option>Manufacturing</option>
-            <option>Agriculture</option>
-            <option>Academic / Research</option>
-            <option>Healthcare</option>
-            <option>Energy</option>
-            <option>Other</option>
-          </select>
+        <div class="form-row">
+          <div class="form-group"><label>Patents Filed</label><input type="number" id="ov-patents" placeholder="0" oninput="updateOverview()"></div>
+          <div class="form-group"><label>Patents Granted</label><input type="number" id="ov-granted" placeholder="0" oninput="updateOverview()"></div>
         </div>
-        <div class="form-group"><label>Total R&D Budget (₹ Lakhs / $)</label><input type="number" id="rd-budget" placeholder="0" min="0"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Total Ideas / Inventions</label><input type="number" id="ov-ideas" placeholder="0" oninput="updateOverview()"></div>
+          <div class="form-group"><label>No. of Inventors</label><input type="number" id="ov-inventors" placeholder="0" oninput="updateOverview()"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Trademarks Registered</label><input type="number" id="ov-tm" placeholder="0" oninput="updateOverview()"></div>
+          <div class="form-group"><label>Active Licenses</label><input type="number" id="ov-licenses" placeholder="0" oninput="updateOverview()"></div>
+        </div>
       </div>
       <div class="card">
         <div class="card-header">
-          <div class="card-icon" style="background:rgba(124,58,237,0.1)">📊</div>
-          <div><div class="card-title">Portfolio Summary</div></div>
+          <div class="card-icon" style="background:rgba(16,185,129,0.1)">🎯</div>
+          <div><div class="card-title">IP Health Snapshot</div><div class="card-sub">Live indicators</div></div>
         </div>
-        <div class="form-group"><label>Total Patents Filed</label><input type="number" id="total-patents" placeholder="0" oninput="updateMetrics()"></div>
-        <div class="form-group"><label>Patents Granted</label><input type="number" id="patents-granted" placeholder="0" oninput="updateMetrics()"></div>
-        <div class="form-group"><label>Total Inventions / Ideas</label><input type="number" id="total-ideas" placeholder="0" oninput="updateMetrics()"></div>
-        <div class="form-group"><label>No. of Inventors</label><input type="number" id="num-inventors" placeholder="0" oninput="updateMetrics()"></div>
+        <div id="health-indicators">
+          <div class="score-row"><div class="score-header"><span class="score-name">Grant Rate</span><span id="h-grant-rate" class="score-val">—</span></div><div class="bar-bg"><div class="bar-fill green" id="hb-grant" style="width:0%"></div></div></div>
+          <div class="score-row"><div class="score-header"><span class="score-name">Ideas → Protection Ratio</span><span id="h-prot-ratio" class="score-val">—</span></div><div class="bar-bg"><div class="bar-fill cyan" id="hb-prot" style="width:0%"></div></div></div>
+          <div class="score-row"><div class="score-header"><span class="score-name">Commercialisation Rate</span><span id="h-comm-rate" class="score-val">—</span></div><div class="bar-bg"><div class="bar-fill amber" id="hb-comm" style="width:0%"></div></div></div>
+        </div>
+        <div id="health-callout" class="callout callout-info" style="display:none"></div>
       </div>
     </div>
-    <div class="metric-grid" id="overview-metrics">
-      <div class="metric-card blue"><span class="metric-value" id="m-patents">0</span><span class="metric-label">Total Patents</span></div>
-      <div class="metric-card purple"><span class="metric-value" id="m-grant-rate">0%</span><span class="metric-label">Grant Rate</span></div>
-      <div class="metric-card green"><span class="metric-value" id="m-ideas">0</span><span class="metric-label">Idea Inventory</span></div>
-      <div class="metric-card amber"><span class="metric-value" id="m-inventors">0</span><span class="metric-label">Inventors</span></div>
+    <div class="metric-grid">
+      <div class="metric-card mc-cyan"><span class="metric-value" id="ov-m1" style="color:var(--cyan)">0</span><span class="metric-label">Total Patents</span></div>
+      <div class="metric-card mc-purple"><span class="metric-value" id="ov-m2" style="color:#a78bfa">0%</span><span class="metric-label">Grant Rate</span></div>
+      <div class="metric-card mc-green"><span class="metric-value" id="ov-m3" style="color:var(--green)">0</span><span class="metric-label">Idea Inventory</span></div>
+      <div class="metric-card mc-amber"><span class="metric-value" id="ov-m4" style="color:var(--amber)">0</span><span class="metric-label">Inventors</span></div>
+      <div class="metric-card mc-cyan"><span class="metric-value" id="ov-m5" style="color:var(--cyan)">0</span><span class="metric-label">Trademarks</span></div>
+      <div class="metric-card mc-green"><span class="metric-value" id="ov-m6" style="color:var(--green)">0</span><span class="metric-label">Active Licenses</span></div>
     </div>
   </div>
 
-  <!-- PATENTS TAB -->
+  <!-- ====== PATENTS ====== -->
   <div id="tab-patents" class="tab-panel">
-    <div class="section-label">Patent Portfolio Analysis (Prof. Gargate IPM Audit Framework)</div>
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-icon" style="background:rgba(0,212,255,0.1)">📋</div>
-          <div><div class="card-title">Section A — Applications</div><div class="card-subtitle">Filing across jurisdictions</div></div>
-        </div>
-        <div class="form-group"><label>Total Patents Filed (/year)</label><input type="number" id="p-total" placeholder="0" oninput="calcPatents()"></div>
-        <div class="form-group"><label>PCT Applications</label><input type="number" id="p-pct" placeholder="0" oninput="calcPatents()"></div>
-        <div class="form-group"><label>US Applications</label><input type="number" id="p-us" placeholder="0" oninput="calcPatents()"></div>
-        <div class="form-group"><label>EPO Applications</label><input type="number" id="p-epo" placeholder="0" oninput="calcPatents()"></div>
-        <div class="form-group"><label>Indian Patent Applications</label><input type="number" id="p-india" placeholder="0" oninput="calcPatents()"></div>
-        <div class="form-group"><label>Other Country Applications</label><input type="number" id="p-other" placeholder="0" oninput="calcPatents()"></div>
-      </div>
-      <div class="card">
-        <div class="card-header">
-          <div class="card-icon" style="background:rgba(16,185,129,0.1)">🔬</div>
-          <div><div class="card-title">Section B — Patent Types</div><div class="card-subtitle">Product vs. Process</div></div>
-        </div>
-        <div class="form-group"><label>No. of Product Patents</label><input type="number" id="p-product" placeholder="0" oninput="calcPatents()"></div>
-        <div class="form-group"><label>No. of Process Patents</label><input type="number" id="p-process" placeholder="0" oninput="calcPatents()"></div>
-        <div class="card-header" style="margin-top:1rem">
-          <div class="card-icon" style="background:rgba(245,158,11,0.1)">⏱️</div>
-          <div><div class="card-title">Section C — Status</div></div>
-        </div>
-        <div class="form-group"><label>Patents Expired</label><input type="number" id="p-expired" placeholder="0" oninput="calcPatents()"></div>
-        <div class="form-group"><label>Patents Invalidated</label><input type="number" id="p-invalid" placeholder="0" oninput="calcPatents()"></div>
-        <div class="form-group"><label>Patents Active</label><input type="number" id="p-active" placeholder="0" oninput="calcPatents()"></div>
-      </div>
+    <br>
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="switchInner('patents','filing',this)">Filing &amp; Status</button>
+      <button class="inner-tab" onclick="switchInner('patents','commercial',this)">Commercialisation</button>
+      <button class="inner-tab" onclick="switchInner('patents','strategy',this)">Strategy Intent</button>
     </div>
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-icon" style="background:rgba(124,58,237,0.1)">💼</div>
-          <div><div class="card-title">Section D — Commercialisation</div></div>
+
+    <!-- Filing -->
+    <div id="patents-filing" class="inner-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-icon" style="background:rgba(0,212,255,0.1)">📋</div><div><div class="card-title">Applications by Jurisdiction</div></div></div>
+          <div class="form-group"><label>Total Patents Filed / Year</label><input type="number" id="p-total" placeholder="0" oninput="calcPatents()"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Indian (National Phase)</label><input type="number" id="p-india" placeholder="0" oninput="calcPatents()"></div>
+            <div class="form-group"><label>PCT Applications</label><input type="number" id="p-pct" placeholder="0" oninput="calcPatents()"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>US (USPTO)</label><input type="number" id="p-us" placeholder="0" oninput="calcPatents()"></div>
+            <div class="form-group"><label>European (EPO)</label><input type="number" id="p-epo" placeholder="0" oninput="calcPatents()"></div>
+          </div>
+          <div class="form-group"><label>Other Countries</label><input type="number" id="p-other" placeholder="0" oninput="calcPatents()"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Product Patents</label><input type="number" id="p-product" placeholder="0" oninput="calcPatents()"></div>
+            <div class="form-group"><label>Process Patents</label><input type="number" id="p-process" placeholder="0" oninput="calcPatents()"></div>
+          </div>
         </div>
-        <div class="form-group"><label>No. of Patents Licensed</label><input type="number" id="p-licensed" placeholder="0" oninput="calcPatents()"></div>
-        <div class="form-group"><label>In-house Commercialised</label><input type="number" id="p-inhouse" placeholder="0" oninput="calcPatents()"></div>
-        <div class="form-group"><label>Patents Sold</label><input type="number" id="p-sold" placeholder="0" oninput="calcPatents()"></div>
-        <div class="form-group"><label>Non-Commercialised / Licensed</label><input type="number" id="p-noncomm" placeholder="0" oninput="calcPatents()"></div>
-        <div class="form-group"><label>Potential but Not Commercialised</label><input type="number" id="p-potential" placeholder="0" oninput="calcPatents()"></div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon" style="background:rgba(245,158,11,0.1)">⏱</div><div><div class="card-title">Portfolio Status</div></div></div>
+          <div class="form-row">
+            <div class="form-group"><label>Active / In Force</label><input type="number" id="p-active" placeholder="0" oninput="calcPatents()"></div>
+            <div class="form-group"><label>Granted</label><input type="number" id="p-granted" placeholder="0" oninput="calcPatents()"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Under Examination</label><input type="number" id="p-exam" placeholder="0" oninput="calcPatents()"></div>
+            <div class="form-group"><label>Pending Publication</label><input type="number" id="p-pending" placeholder="0" oninput="calcPatents()"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Expired (natural)</label><input type="number" id="p-expired" placeholder="0" oninput="calcPatents()"></div>
+            <div class="form-group"><label>Abandoned / Lapsed</label><input type="number" id="p-lapsed" placeholder="0" oninput="calcPatents()"></div>
+          </div>
+          <div class="form-group"><label>Invalidated / Opposed</label><input type="number" id="p-invalid" placeholder="0" oninput="calcPatents()"></div>
+          <div class="form-group"><label>Patents in Collaboration</label><input type="number" id="p-collab" placeholder="0" oninput="calcPatents()"></div>
+        </div>
       </div>
-      <div class="card">
-        <div class="card-header">
-          <div class="card-icon" style="background:rgba(244,114,182,0.1)">🤝</div>
-          <div><div class="card-title">Section E — Collaboration</div></div>
-        </div>
-        <div class="form-group"><label>Patents in Collaboration</label><input type="number" id="p-collab" placeholder="0" oninput="calcPatents()"></div>
-        <div class="card-header" style="margin-top:1rem">
-          <div class="card-icon" style="background:rgba(0,212,255,0.1)">🏷️</div>
-          <div><div class="card-title">Other IPR</div></div>
-        </div>
-        <div class="form-group"><label>Trademarks</label><input type="number" id="ipr-tm" placeholder="0"></div>
-        <div class="form-group"><label>Geographical Indications (GI)</label><input type="number" id="ipr-gi" placeholder="0"></div>
-        <div class="form-group"><label>Industrial Designs</label><input type="number" id="ipr-id" placeholder="0"></div>
+      <div id="patent-health-card" class="card" style="display:none">
+        <div class="card-header"><div class="card-icon" style="background:rgba(0,212,255,0.08)">📈</div><div><div class="card-title">Patent Portfolio Health</div></div></div>
+        <div id="patent-health-bars"></div>
       </div>
     </div>
 
-    <div class="card" id="patent-analysis" style="display:none">
-      <div class="card-header">
-        <div class="card-icon" style="background:rgba(0,212,255,0.1)">📈</div>
-        <div><div class="card-title">Patent Portfolio Health</div></div>
+    <!-- Commercialisation -->
+    <div id="patents-commercial" class="inner-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-icon" style="background:rgba(16,185,129,0.1)">💼</div><div><div class="card-title">Commercialisation Routes</div></div></div>
+          <div class="form-group"><label>Licensed to Third Parties</label><input type="number" id="p-licensed" placeholder="0" oninput="calcCommercial()"></div>
+          <div class="form-group"><label>In-house / Self-commercialised</label><input type="number" id="p-inhouse" placeholder="0" oninput="calcCommercial()"></div>
+          <div class="form-group"><label>Sold / Assigned</label><input type="number" id="p-sold" placeholder="0" oninput="calcCommercial()"></div>
+          <div class="form-group"><label>Active but Not Yet Commercialised</label><input type="number" id="p-noncomm" placeholder="0" oninput="calcCommercial()"></div>
+          <div class="form-group"><label>Commercially Viable but Inactive</label><input type="number" id="p-potential" placeholder="0" oninput="calcCommercial()"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon" style="background:rgba(239,68,68,0.1)">📉</div><div><div class="card-title">Idle IP Risk</div></div></div>
+          <div id="commercial-analysis"></div>
+          <div class="callout callout-warn" style="margin-top:1rem;display:block;font-size:0.72rem">
+            <strong>Why this matters</strong>
+            Unprotected or non-commercialised patents still incur maintenance costs. "Commercially viable but inactive" patents represent a direct revenue leakage risk.
+          </div>
+        </div>
       </div>
-      <div id="patent-bars"></div>
+    </div>
+
+    <!-- Strategy Intent (Future) -->
+    <div id="patents-strategy" class="inner-panel">
+      <div class="callout callout-info" style="margin-bottom:1.5rem">
+        <strong>Future Intent Assessment</strong>
+        This section captures your strategic readiness — not current state, but planned direction. Helps compute your Readiness Score separately from the Audit Score.
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-icon" style="background:rgba(124,58,237,0.1)">🚀</div><div><div class="card-title">12-Month Patent Strategy</div></div></div>
+          <div class="form-group"><label>Target new filings next year</label><input type="number" id="str-new-filings" placeholder="0"></div>
+          <div class="form-group"><label>Geographic expansion plans</label>
+            <select id="str-geo"><option value="0">None planned</option><option value="1">1 new jurisdiction</option><option value="2">2–3 new jurisdictions</option><option value="3">4+ jurisdictions (global)</option></select>
+          </div>
+          <div class="form-group"><label>Plan to license idle patents?</label>
+            <select id="str-license-plan"><option value="0">No</option><option value="1">Exploring</option><option value="2">Active plans</option></select>
+          </div>
+          <div class="form-group"><label>Budget allocation for IP (next year)</label>
+            <select id="str-budget"><option value="0">Decreasing</option><option value="1">Maintaining current</option><option value="2">Increasing up to 20%</option><option value="3">Increasing 20%+</option></select>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon" style="background:rgba(244,114,182,0.1)">🔮</div><div><div class="card-title">Innovation Pipeline</div></div></div>
+          <div class="form-group"><label>Active R&amp;D projects with IP potential</label><input type="number" id="str-rd-projects" placeholder="0"></div>
+          <div class="form-group"><label>Formal invention disclosure process?</label>
+            <select id="str-disclosure"><option value="0">None</option><option value="1">Informal</option><option value="2">Documented process</option><option value="3">Automated / digital system</option></select>
+          </div>
+          <div class="form-group"><label>IP awareness training for inventors?</label>
+            <select id="str-training"><option value="0">None</option><option value="1">Annual</option><option value="2">Quarterly or continuous</option></select>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- COPYRIGHT TAB -->
+  <!-- ====== TRADEMARKS ====== -->
+  <div id="tab-trademarks" class="tab-panel">
+    <br>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-icon" style="background:rgba(0,212,255,0.1)">™</div><div><div class="card-title">Trademark Portfolio</div></div></div>
+        <div class="form-row">
+          <div class="form-group"><label>Trademarks Registered (National)</label><input type="number" id="tm-national" placeholder="0" oninput="calcTM()"></div>
+          <div class="form-group"><label>International Registrations (Madrid)</label><input type="number" id="tm-intl" placeholder="0" oninput="calcTM()"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Pending Applications</label><input type="number" id="tm-pending" placeholder="0" oninput="calcTM()"></div>
+          <div class="form-group"><label>Expired / Lapsed</label><input type="number" id="tm-expired" placeholder="0" oninput="calcTM()"></div>
+        </div>
+        <div class="form-group">
+          <div class="label-with-tip"><label>Trademark Classes Registered</label><div class="tip-icon">?<div class="tip-popup">Registering in the wrong class offers weak protection. Ensure coverage matches actual goods/services and future expansion.</div></div></div>
+          <input type="number" id="tm-classes" placeholder="0" oninput="calcTM()">
+        </div>
+        <div class="form-group"><label>Geographical Indications (GI)</label><input type="number" id="tm-gi" placeholder="0" oninput="calcTM()"></div>
+        <div class="form-group"><label>Industrial Designs / Design Patents</label><input type="number" id="tm-designs" placeholder="0" oninput="calcTM()"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-icon" style="background:rgba(245,158,11,0.1)">🔍</div><div><div class="card-title">Monitoring &amp; Enforcement</div></div></div>
+        <div class="form-group"><label>Active trademark watch service?</label>
+          <select id="tm-watch" onchange="calcTM()"><option value="2">Yes — automated monitoring</option><option value="1">Manual / periodic checks</option><option value="0">No</option></select>
+        </div>
+        <div class="form-group">
+          <div class="label-with-tip"><label>Class selection reviewed by IP counsel?</label><div class="tip-icon">?<div class="tip-popup">Wrong-class registrations are one of the most common and costly TM mistakes. Counsel review significantly reduces this risk.</div></div></div>
+          <select id="tm-counsel" onchange="calcTM()"><option value="2">Yes — all registrations</option><option value="1">Some registrations</option><option value="0">No</option></select>
+        </div>
+        <div class="form-group"><label>Opposition / Cancellation actions taken</label><input type="number" id="tm-actions" placeholder="0" oninput="calcTM()"></div>
+        <div class="form-group"><label>Brand usage guidelines in place?</label>
+          <select id="tm-guidelines" onchange="calcTM()"><option value="2">Yes, documented</option><option value="1">Informal</option><option value="0">No</option></select>
+        </div>
+        <div id="tm-risk-box"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:rgba(124,58,237,0.1)">🚀</div><div><div class="card-title">Trademark Strategy (Future Intent)</div></div></div>
+      <div class="grid-3">
+        <div class="form-group"><label>Plan to expand to new markets?</label>
+          <select id="tm-str-expand"><option value="2">Yes, within 12 months</option><option value="1">Under consideration</option><option value="0">No</option></select>
+        </div>
+        <div class="form-group"><label>Brand/domain conflict checks planned?</label>
+          <select id="tm-str-check"><option value="2">Yes, regular clearance</option><option value="1">Before major launches</option><option value="0">No formal process</option></select>
+        </div>
+        <div class="form-group"><label>IP Insurance for TM disputes?</label>
+          <select id="tm-str-insurance"><option value="2">Yes, in place</option><option value="1">Being explored</option><option value="0">No</option></select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== COPYRIGHT & AGREEMENTS ====== -->
   <div id="tab-copyright" class="tab-panel">
+    <br>
     <div class="section-label">Copyright Material Inventory</div>
     <div class="card">
-      <div class="card-header">
-        <div class="card-icon" style="background:rgba(16,185,129,0.1)">©️</div>
-        <div><div class="card-title">Copyright Material — Enter counts per category</div><div class="card-subtitle">N = National, I = International</div></div>
-      </div>
+      <div class="card-header"><div class="card-icon" style="background:rgba(16,185,129,0.1)">©️</div><div><div class="card-title">Copyright Assets — All Categories</div><div class="card-sub">N = National · I = International</div></div></div>
       <div class="grid-3">
         <div class="form-group"><label>Conference Papers (N/I)</label><input type="number" id="c-conf" placeholder="0" oninput="calcCopyright()"></div>
         <div class="form-group"><label>Research Papers (N/I)</label><input type="number" id="c-research" placeholder="0" oninput="calcCopyright()"></div>
@@ -453,506 +548,847 @@
         <div class="form-group"><label>Technical Bulletins</label><input type="number" id="c-tech" placeholder="0" oninput="calcCopyright()"></div>
         <div class="form-group"><label>Education CDs / Modules</label><input type="number" id="c-edu" placeholder="0" oninput="calcCopyright()"></div>
         <div class="form-group"><label>Video Materials</label><input type="number" id="c-video" placeholder="0" oninput="calcCopyright()"></div>
-        <div class="form-group"><label>Manuals & Field Guides</label><input type="number" id="c-manual" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Manuals &amp; Field Guides</label><input type="number" id="c-manual" placeholder="0" oninput="calcCopyright()"></div>
         <div class="form-group"><label>Databases</label><input type="number" id="c-db" placeholder="0" oninput="calcCopyright()"></div>
         <div class="form-group"><label>Photographs</label><input type="number" id="c-photo" placeholder="0" oninput="calcCopyright()"></div>
         <div class="form-group"><label>Musical Works</label><input type="number" id="c-music" placeholder="0" oninput="calcCopyright()"></div>
         <div class="form-group"><label>Films</label><input type="number" id="c-film" placeholder="0" oninput="calcCopyright()"></div>
         <div class="form-group"><label>Sound Recordings</label><input type="number" id="c-sound" placeholder="0" oninput="calcCopyright()"></div>
-        <div class="form-group"><label>Other</label><input type="number" id="c-other" placeholder="0" oninput="calcCopyright()"></div>
+        <div class="form-group"><label>Software / Source Code (registered)</label><input type="number" id="c-software" placeholder="0" oninput="calcCopyright()"></div>
       </div>
       <div class="metric-grid" style="margin-top:1rem">
-        <div class="metric-card blue"><span class="metric-value" id="c-total">0</span><span class="metric-label">Total Copyright Assets</span></div>
-        <div class="metric-card green"><span class="metric-value" id="c-academic">0</span><span class="metric-label">Academic Publications</span></div>
-        <div class="metric-card purple"><span class="metric-value" id="c-media">0</span><span class="metric-label">Media Assets</span></div>
+        <div class="metric-card mc-cyan"><span class="metric-value" id="c-total" style="color:var(--cyan)">0</span><span class="metric-label">Total Copyright Assets</span></div>
+        <div class="metric-card mc-green"><span class="metric-value" id="c-academic" style="color:var(--green)">0</span><span class="metric-label">Academic Publications</span></div>
+        <div class="metric-card mc-purple"><span class="metric-value" id="c-media" style="color:#a78bfa">0</span><span class="metric-label">Media Assets</span></div>
+        <div class="metric-card mc-amber"><span class="metric-value" id="c-digital" style="color:var(--amber)">0</span><span class="metric-label">Digital / Software</span></div>
       </div>
     </div>
 
+    <div class="section-label">Agreements &amp; Contracts</div>
     <div class="card">
-      <div class="card-header">
-        <div class="card-icon" style="background:rgba(124,58,237,0.1)">🔗</div>
-        <div><div class="card-title">Agreements & Trade Secrets</div></div>
-      </div>
+      <div class="card-header"><div class="card-icon" style="background:rgba(124,58,237,0.1)">🔗</div><div><div class="card-title">Legal Agreements Inventory</div></div></div>
       <div class="grid-3">
         <div class="form-group"><label>MTA (Material Transfer Agreements)</label><input type="number" id="ag-mta" placeholder="0"></div>
-        <div class="form-group"><label>Licensing Agreements</label><input type="number" id="ag-license" placeholder="0"></div>
+        <div class="form-group"><label>Licensing Agreements (Outbound)</label><input type="number" id="ag-license-out" placeholder="0"></div>
+        <div class="form-group"><label>Licensing Agreements (Inbound)</label><input type="number" id="ag-license-in" placeholder="0"></div>
         <div class="form-group"><label>NDAs / Confidentiality Agreements</label><input type="number" id="ag-nda" placeholder="0"></div>
-        <div class="form-group"><label>Trade Secrets Documented</label><input type="number" id="ag-secret" placeholder="0"></div>
-        <div class="form-group"><label>Know-how Records</label><input type="number" id="ag-know" placeholder="0"></div>
+        <div class="form-group"><label>Joint Development Agreements</label><input type="number" id="ag-jda" placeholder="0"></div>
         <div class="form-group"><label>Industrial Collaborations</label><input type="number" id="ag-collab" placeholder="0"></div>
       </div>
     </div>
   </div>
 
-  <!-- IPM STAGES TAB -->
-  <div id="tab-ipm-stages" class="tab-panel">
-    <div class="stage-row">
-      <span class="stage-pill stage-a">A — Pre IP Stage</span>
-      <span class="stage-pill stage-b">B — IP Stage</span>
-      <span class="stage-pill stage-c">C — Post IP Stage</span>
-      <span class="stage-pill stage-d">D — IP Acquisition</span>
-      <span class="stage-pill stage-e">E — IP Enforcement</span>
+  <!-- ====== TRADE SECRETS ====== -->
+  <div id="tab-tradesecrets" class="tab-panel">
+    <br>
+    <div class="callout callout-info" style="margin-bottom:1.5rem">
+      <strong>Why Trade Secrets Matter</strong>
+      Trade secrets can be more valuable than patents for some businesses (e.g. formulas, algorithms, processes). Unlike patents, they don't expire — but only if properly protected.
     </div>
-
     <div class="grid-2">
       <div class="card">
-        <div class="card-header">
-          <div class="card-icon" style="background:rgba(167,139,250,0.1); color:#a78bfa">A</div>
-          <div><div class="card-title">Pre IP Stage</div><div class="card-subtitle">Value Creation</div></div>
+        <div class="card-header"><div class="card-icon" style="background:rgba(239,68,68,0.1)">🔐</div><div><div class="card-title">Trade Secret Inventory</div></div></div>
+        <div class="form-group"><label>Trade Secrets Formally Documented</label><input type="number" id="ts-docs" placeholder="0" oninput="calcTS()"></div>
+        <div class="form-group"><label>Know-how Records Maintained</label><input type="number" id="ts-know" placeholder="0" oninput="calcTS()"></div>
+        <div class="form-group"><label>Proprietary Formulas / Processes</label><input type="number" id="ts-formulas" placeholder="0" oninput="calcTS()"></div>
+        <div class="form-group"><label>Proprietary Software / Algorithms</label><input type="number" id="ts-algos" placeholder="0" oninput="calcTS()"></div>
+        <div class="form-group"><label>Customer / Supplier Data as IP</label>
+          <select id="ts-data-ip" onchange="calcTS()"><option value="2">Yes, classified and protected</option><option value="1">Informal recognition</option><option value="0">Not classified</option></select>
         </div>
-        <div class="form-group"><label>IP Policy & Contract — in place?</label>
-          <select id="s-policy"><option value="2">Yes — Fully implemented</option><option value="1">Partial</option><option value="0">No</option></select>
-        </div>
-        <div class="form-group"><label>IP Security System — in place?</label>
-          <select id="s-security"><option value="2">Yes</option><option value="1">Partial</option><option value="0">No</option></select>
-        </div>
-        <div class="form-group"><label>Idea Generation Drivers (active programs)</label><input type="number" id="s-drivers" placeholder="0" min="0"></div>
-        <div class="form-group"><label>Idea Generation Process (formal?)</label>
-          <select id="s-gen-process"><option value="2">Yes — Documented</option><option value="1">Informal</option><option value="0">None</option></select>
-        </div>
-        <div class="form-group"><label>Idea Inventory (total ideas documented)</label><input type="number" id="s-idea-inv" placeholder="0"></div>
       </div>
       <div class="card">
-        <div class="card-header">
-          <div class="card-icon" style="background:rgba(52,211,153,0.1); color:#34d399">B</div>
-          <div><div class="card-title">IP Stage</div><div class="card-subtitle">IP Management</div></div>
+        <div class="card-header"><div class="card-icon" style="background:rgba(245,158,11,0.1)">🛡</div><div><div class="card-title">Protection Measures</div></div></div>
+        <div class="form-group"><label>NDAs with all key personnel?</label>
+          <select id="ts-nda" onchange="calcTS()"><option value="2">Yes — all staff with IP access</option><option value="1">Key personnel only</option><option value="0">No</option></select>
         </div>
-        <div class="form-group"><label>Idea Selection Process</label>
-          <select id="s-selection"><option value="2">Formal, documented</option><option value="1">Informal</option><option value="0">None</option></select>
+        <div class="form-group"><label>Need-to-know access controls in place?</label>
+          <select id="ts-access" onchange="calcTS()"><option value="2">Yes — formal access controls</option><option value="1">Informal</option><option value="0">No</option></select>
         </div>
-        <div class="form-group"><label>IP Administrative Protocols</label>
-          <select id="s-admin"><option value="2">Fully implemented</option><option value="1">Partial</option><option value="0">None</option></select>
+        <div class="form-group">
+          <div class="label-with-tip"><label>Off-boarding IP protection process?</label><div class="tip-icon">?<div class="tip-popup">When employees leave: revoking digital access, reminding of secrecy obligations, and retrieving materials are critical. Missing this step is a top cause of trade secret loss.</div></div></div>
+          <select id="ts-offboard" onchange="calcTS()"><option value="2">Yes — formal checklist &amp; digital revocation</option><option value="1">Verbal reminder only</option><option value="0">No process</option></select>
         </div>
-        <div class="form-group"><label>IP Assessment System</label>
-          <select id="s-assess"><option value="2">Formal system in place</option><option value="1">Ad hoc</option><option value="0">None</option></select>
+        <div class="form-group"><label>Digital security measures (encryption etc.)</label>
+          <select id="ts-digital" onchange="calcTS()"><option value="2">Yes — enterprise-grade security</option><option value="1">Basic measures</option><option value="0">None</option></select>
         </div>
-        <div class="form-group"><label>IP Inventory (B) — no. of IPs being managed</label><input type="number" id="s-b-inv" placeholder="0"></div>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-icon" style="background:rgba(245,158,11,0.1); color:#f59e0b">C</div>
-          <div><div class="card-title">Post IP Stage</div><div class="card-subtitle">Value Extraction</div></div>
-        </div>
-        <div class="form-group"><label>IP Maintenance Process</label>
-          <select id="s-maint"><option value="2">Systematic</option><option value="1">Case-by-case</option><option value="0">None</option></select>
-        </div>
-        <div class="form-group"><label>IP Commercialisation Activities</label>
-          <select id="s-comm"><option value="2">Active</option><option value="1">Limited</option><option value="0">None</option></select>
-        </div>
-        <div class="form-group"><label>Commercialised IP count</label><input type="number" id="s-comm-count" placeholder="0"></div>
-        <div class="form-group"><label>Non-commercialised IP count</label><input type="number" id="s-noncomm-count" placeholder="0"></div>
-        <div class="form-group"><label>IP Inventory (C) — maintained IPs</label><input type="number" id="s-c-inv" placeholder="0"></div>
-      </div>
-      <div class="card">
-        <div class="card-header">
-          <div class="card-icon" style="background:rgba(244,114,182,0.1); color:#f472b6">D+E</div>
-          <div><div class="card-title">Acquisition & Enforcement</div></div>
-        </div>
-        <div class="form-group"><label>Acquisition Need Assessment done?</label>
-          <select id="s-acq"><option value="2">Yes, regular</option><option value="1">Sometimes</option><option value="0">No</option></select>
-        </div>
-        <div class="form-group"><label>IP Inventory from Acquisition</label><input type="number" id="s-acq-inv" placeholder="0"></div>
-        <div class="form-group"><label>Acquired IP count</label><input type="number" id="s-acq-count" placeholder="0"></div>
-        <div class="form-group"><label>IP Enforcement mechanism</label>
-          <select id="s-enforce"><option value="2">Active enforcement</option><option value="1">Reactive only</option><option value="0">None</option></select>
-        </div>
-        <div class="form-group"><label>No. of Enforcement Actions taken</label><input type="number" id="s-enforce-count" placeholder="0"></div>
+        <div id="ts-risk-box" class="risk-impact"></div>
       </div>
     </div>
   </div>
 
-  <!-- VALUATION TAB -->
-  <div id="tab-valuation" class="tab-panel">
-    <div class="section-label">IP Valuation — Revenue & Cost Analysis</div>
+  <!-- ====== IPM STAGES ====== -->
+  <div id="tab-ipmstages" class="tab-panel">
+    <br>
+    <div class="stage-pills">
+      <span class="stage-pill" style="color:#a78bfa;border-color:rgba(167,139,250,0.4);background:rgba(167,139,250,0.08)">A — Pre-IP: Value Creation</span>
+      <span class="stage-pill" style="color:#34d399;border-color:rgba(52,211,153,0.4);background:rgba(52,211,153,0.08)">B — IP Stage: Management</span>
+      <span class="stage-pill" style="color:var(--amber);border-color:rgba(245,158,11,0.4);background:rgba(245,158,11,0.08)">C — Post-IP: Value Extraction</span>
+      <span class="stage-pill" style="color:var(--pink);border-color:rgba(244,114,182,0.4);background:rgba(244,114,182,0.08)">D — Acquisition</span>
+      <span class="stage-pill" style="color:var(--cyan);border-color:rgba(0,212,255,0.4);background:rgba(0,212,255,0.08)">E — Enforcement</span>
+    </div>
     <div class="grid-2">
       <div class="card">
-        <div class="card-header">
-          <div class="card-icon" style="background:rgba(0,212,255,0.1)">💰</div>
-          <div><div class="card-title">Revenue from IP</div></div>
+        <div class="card-header"><div class="card-icon" style="background:rgba(167,139,250,0.1);color:#a78bfa;font-family:'Syne',sans-serif;font-weight:800;font-size:0.8rem">A</div><div><div class="card-title">Pre-IP Stage</div><div class="card-sub">Value Creation &amp; Ideation</div></div></div>
+        <div class="form-group"><label>IP Policy &amp; Contracts in place?</label><select id="s-policy"><option value="2">Yes — fully implemented</option><option value="1">Partial</option><option value="0">No</option></select></div>
+        <div class="form-group"><label>IP Security System?</label><select id="s-security"><option value="2">Yes</option><option value="1">Partial</option><option value="0">No</option></select></div>
+        <div class="form-group"><label>Active idea generation programs (count)</label><input type="number" id="s-drivers" placeholder="0"></div>
+        <div class="form-group"><label>Formal idea generation process?</label><select id="s-gen-process"><option value="2">Yes — documented</option><option value="1">Informal</option><option value="0">None</option></select></div>
+        <div class="form-group"><label>Total ideas documented (inventory)</label><input type="number" id="s-idea-inv" placeholder="0"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-icon" style="background:rgba(52,211,153,0.1);color:#34d399;font-family:'Syne',sans-serif;font-weight:800;font-size:0.8rem">B</div><div><div class="card-title">IP Stage</div><div class="card-sub">IP Management Systems</div></div></div>
+        <div class="form-group"><label>Idea selection / triage process?</label><select id="s-selection"><option value="2">Formal, documented</option><option value="1">Informal</option><option value="0">None</option></select></div>
+        <div class="form-group"><label>IP administrative protocols?</label><select id="s-admin"><option value="2">Fully implemented</option><option value="1">Partial</option><option value="0">None</option></select></div>
+        <div class="form-group"><label>IP assessment / scoring system?</label><select id="s-assess"><option value="2">Formal system in place</option><option value="1">Ad hoc</option><option value="0">None</option></select></div>
+        <div class="form-group"><label>IPs actively being managed (count)</label><input type="number" id="s-b-inv" placeholder="0"></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-icon" style="background:rgba(245,158,11,0.1);color:var(--amber);font-family:'Syne',sans-serif;font-weight:800;font-size:0.8rem">C</div><div><div class="card-title">Post-IP Stage</div><div class="card-sub">Value Extraction</div></div></div>
+        <div class="form-group"><label>Systematic IP maintenance?</label><select id="s-maint"><option value="2">Systematic</option><option value="1">Case-by-case</option><option value="0">None</option></select></div>
+        <div class="form-group"><label>Active commercialisation activities?</label><select id="s-comm"><option value="2">Active</option><option value="1">Limited</option><option value="0">None</option></select></div>
+        <div class="form-row">
+          <div class="form-group"><label>Commercialised IP count</label><input type="number" id="s-comm-count" placeholder="0"></div>
+          <div class="form-group"><label>Non-commercialised IP count</label><input type="number" id="s-noncomm-count" placeholder="0"></div>
         </div>
-        <div class="form-group"><label>Average Expected Revenue / Year</label><input type="number" id="v-expected" placeholder="0" oninput="calcValuation()"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-icon" style="background:rgba(244,114,182,0.1);color:var(--pink);font-family:'Syne',sans-serif;font-weight:800;font-size:0.7rem">D+E</div><div><div class="card-title">Acquisition &amp; Enforcement</div></div></div>
+        <div class="form-group"><label>Acquisition need assessment?</label><select id="s-acq"><option value="2">Yes, regular</option><option value="1">Sometimes</option><option value="0">No</option></select></div>
+        <div class="form-group"><label>Acquired IP count</label><input type="number" id="s-acq-count" placeholder="0"></div>
+        <div class="form-group"><label>Enforcement mechanism?</label><select id="s-enforce"><option value="2">Active enforcement</option><option value="1">Reactive only</option><option value="0">None</option></select></div>
+        <div class="form-group"><label>Enforcement actions taken (count)</label><input type="number" id="s-enforce-count" placeholder="0"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== VALUATION ====== -->
+  <div id="tab-valuation" class="tab-panel">
+    <br>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-icon" style="background:rgba(0,212,255,0.1)">💰</div><div><div class="card-title">Revenue from IP</div></div></div>
+        <div class="form-group"><label>Expected Revenue / Year</label><input type="number" id="v-expected" placeholder="0" oninput="calcValuation()"></div>
         <div class="form-group"><label>Actual Revenue Generated / Year</label><input type="number" id="v-actual" placeholder="0" oninput="calcValuation()"></div>
         <div class="form-group"><label>Revenue from Licensing</label><input type="number" id="v-licensing" placeholder="0" oninput="calcValuation()"></div>
         <div class="form-group"><label>Revenue from In-house Application</label><input type="number" id="v-inhouse" placeholder="0" oninput="calcValuation()"></div>
-        <div class="form-group"><label>Revenue from Selling Patents</label><input type="number" id="v-sale" placeholder="0" oninput="calcValuation()"></div>
+        <div class="form-group"><label>Revenue from Selling / Assigning Patents</label><input type="number" id="v-sale" placeholder="0" oninput="calcValuation()"></div>
       </div>
       <div class="card">
-        <div class="card-header">
-          <div class="card-icon" style="background:rgba(239,68,68,0.1)">📉</div>
-          <div><div class="card-title">Costs</div></div>
-        </div>
-        <div class="form-group"><label>Maintenance Cost / Year</label><input type="number" id="v-maint" placeholder="0" oninput="calcValuation()"></div>
-        <div class="form-group"><label>Initial Patent Application Cost</label><input type="number" id="v-init" placeholder="0" oninput="calcValuation()"></div>
-        <div class="form-group"><label>Budget Allocated for IP</label><input type="number" id="v-budget" placeholder="0" oninput="calcValuation()"></div>
-        <div class="form-group"><label>Currency</label>
-          <select id="v-currency">
-            <option>INR (₹)</option><option>USD ($)</option><option>EUR (€)</option><option>GBP (£)</option>
-          </select>
+        <div class="card-header"><div class="card-icon" style="background:rgba(239,68,68,0.1)">📉</div><div><div class="card-title">IP Costs</div></div></div>
+        <div class="form-group"><label>Annual Maintenance Cost</label><input type="number" id="v-maint" placeholder="0" oninput="calcValuation()"></div>
+        <div class="form-group"><label>Patent Application &amp; Prosecution Costs</label><input type="number" id="v-init" placeholder="0" oninput="calcValuation()"></div>
+        <div class="form-group"><label>Legal / Enforcement Costs</label><input type="number" id="v-legal" placeholder="0" oninput="calcValuation()"></div>
+        <div class="form-group"><label>Budget Allocated for IP (total)</label><input type="number" id="v-budget" placeholder="0" oninput="calcValuation()"></div>
+        <div class="form-group">
+          <div class="label-with-tip"><label>IP Insurance in place?</label><div class="tip-icon">?<div class="tip-popup">IP insurance covers litigation costs for infringement defence. Without it, a single lawsuit can cost 10-100× your annual IP budget.</div></div></div>
+          <select id="v-insurance" onchange="calcValuation()"><option value="2">Yes — adequate coverage</option><option value="1">Limited coverage</option><option value="0">No — uninsured</option></select>
         </div>
       </div>
     </div>
-    <div class="card" id="val-results">
-      <div class="card-header">
-        <div class="card-icon" style="background:rgba(16,185,129,0.1)">📊</div>
-        <div><div class="card-title">Valuation Summary</div></div>
-      </div>
+    <div class="card" id="val-summary">
+      <div class="card-header"><div class="card-icon" style="background:rgba(16,185,129,0.1)">📊</div><div><div class="card-title">Financial Summary</div></div></div>
       <div class="metric-grid">
-        <div class="metric-card green"><span class="metric-value" id="v-total-rev">0</span><span class="metric-label">Total Revenue</span></div>
-        <div class="metric-card amber"><span class="metric-value" id="v-total-cost">0</span><span class="metric-label">Total Cost</span></div>
-        <div class="metric-card blue"><span class="metric-value" id="v-net">0</span><span class="metric-label">Net IP Value</span></div>
-        <div class="metric-card purple"><span class="metric-value" id="v-roi">0%</span><span class="metric-label">ROI</span></div>
+        <div class="metric-card mc-green"><span class="metric-value" id="v-m-rev" style="color:var(--green)">0</span><span class="metric-label">Total Revenue</span></div>
+        <div class="metric-card mc-red"><span class="metric-value" id="v-m-cost" style="color:var(--red)">0</span><span class="metric-label">Total Cost</span></div>
+        <div class="metric-card mc-cyan"><span class="metric-value" id="v-m-net" style="color:var(--cyan)">0</span><span class="metric-label">Net IP Value</span></div>
+        <div class="metric-card mc-purple"><span class="metric-value" id="v-m-roi" style="color:#a78bfa">0%</span><span class="metric-label">ROI on IP</span></div>
       </div>
-      <div id="val-efficiency" style="margin-top:1rem"></div>
+      <div id="val-efficiency-bar"></div>
+      <div id="val-insurance-callout"></div>
     </div>
 
+    <div class="section-label">IP Lifecycle Stage Assessment</div>
     <div class="card">
-      <div class="card-header">
-        <div class="card-icon" style="background:rgba(124,58,237,0.1)">🏛️</div>
-        <div><div class="card-title">IP Life Cycle — Stage Assessment</div><div class="card-subtitle">Rate each stage 0–10</div></div>
-      </div>
+      <div class="card-header"><div class="card-icon" style="background:rgba(124,58,237,0.1)">🏛</div><div><div class="card-title">Rate each lifecycle stage 0–10</div><div class="card-sub">Honest self-assessment drives better recommendations</div></div></div>
       <div id="lifecycle-sliders"></div>
     </div>
   </div>
 
-  <!-- POLICY TAB -->
+  <!-- ====== IP POLICY ====== -->
   <div id="tab-policy" class="tab-panel">
-    <div class="section-label">IP Policy Framework Checklist (15 Components)</div>
+    <br>
+    <div class="metric-grid">
+      <div class="metric-card mc-cyan"><span class="metric-value" id="policy-score" style="color:var(--cyan)">0/15</span><span class="metric-label">Policy Coverage</span></div>
+      <div class="metric-card mc-green"><span class="metric-value" id="policy-pct" style="color:var(--green)">0%</span><span class="metric-label">Completeness</span></div>
+      <div class="metric-card mc-amber"><span class="metric-value" id="policy-gaps" style="color:var(--amber)">15</span><span class="metric-label">Gaps Remaining</span></div>
+    </div>
+    <div class="progress-bar-outer"><div class="progress-bar-fill" id="policy-progress" style="width:0%"></div></div>
     <div class="card">
-      <div class="card-header">
-        <div class="card-icon" style="background:rgba(0,212,255,0.1)">📜</div>
-        <div><div class="card-title">IP Policy Components</div><div class="card-subtitle">Click to mark as implemented</div></div>
-      </div>
-      <div class="metric-grid">
-        <div class="metric-card blue"><span class="metric-value" id="policy-score">0/15</span><span class="metric-label">Policy Coverage</span></div>
-        <div class="metric-card green"><span class="metric-value" id="policy-pct">0%</span><span class="metric-label">Completeness</span></div>
-      </div>
+      <div class="card-header"><div class="card-icon" style="background:rgba(0,212,255,0.1)">📜</div><div><div class="card-title">IP Policy Components</div><div class="card-sub">Click to mark implemented — each item shows why it matters</div></div></div>
       <ul class="checklist" id="policy-checklist"></ul>
     </div>
   </div>
 
-  <!-- SCORE TAB -->
+  <!-- ====== SCORE ====== -->
   <div id="tab-score" class="tab-panel">
-    <div class="section-label">Overall IP Audit Score</div>
-    <div class="card">
-      <div class="card-header">
-        <div class="card-icon" style="background:rgba(0,212,255,0.1)">🎯</div>
-        <div><div class="card-title">Score by Category</div></div>
-      </div>
-      <div id="score-bars"></div>
-      <div class="btn-row">
-        <button class="btn btn-primary" onclick="computeScore()">Calculate Audit Score</button>
-        <button class="btn btn-secondary" onclick="exportReport()">Export Report</button>
+    <br>
+
+    <div class="section-label">Scoring Weights</div>
+    <div class="weight-editor">
+      <p style="font-size:0.72rem;color:var(--muted2);margin-bottom:1rem">Weights auto-set based on your sector. Adjust to reflect your organisation's priorities. They must total 100.</p>
+      <div id="weight-sliders"></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.72rem;margin-top:0.5rem">
+        <span style="color:var(--muted)">Total weight:</span>
+        <span id="weight-total" style="color:var(--cyan);font-weight:700">100</span>
       </div>
     </div>
-    <div class="result-panel" id="result-panel" style="display:none">
-      <div class="result-label">Overall IP Audit Score</div>
-      <div class="result-score" id="final-score">0</div>
-      <div id="final-rating" class="result-rating"></div>
-      <div id="final-recommendations" style="margin-top:1.5rem; text-align:left; color:var(--muted); font-size:0.8rem; line-height:1.8;"></div>
+
+    <div class="section-label">Category Scores</div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon" style="background:rgba(0,212,255,0.1)">🎯</div><div><div class="card-title">Score Breakdown</div></div></div>
+      <div id="score-breakdown"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="computeScore()">Calculate Full Score</button>
+        <button class="btn btn-ghost" onclick="exportReport()">Export TXT Report</button>
+      </div>
+    </div>
+
+    <div id="result-panel" style="display:none" class="result-panel">
+      <div class="result-top">
+        <div class="score-display">
+          <div class="score-sublabel">Audit Score</div>
+          <div><span class="score-big" id="final-audit-num">0</span><span class="score-denom">/100</span></div>
+          <div id="final-rating" class="score-rating" style="margin-top:0.5rem"></div>
+        </div>
+        <div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem">
+            <div style="text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1rem">
+              <div class="score-sublabel" style="margin-bottom:0.3rem">Readiness Score</div>
+              <div style="font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800" id="readiness-score">—</div>
+              <div style="font-size:0.65rem;color:var(--muted);margin-top:0.2rem">Future strategy strength</div>
+            </div>
+            <div style="text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1rem">
+              <div class="score-sublabel" style="margin-bottom:0.3rem">Risk Level</div>
+              <div style="font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800" id="risk-level">—</div>
+              <div style="font-size:0.65rem;color:var(--muted);margin-top:0.2rem">Based on gaps identified</div>
+            </div>
+          </div>
+          <div id="recs-container" class="recs-grid"></div>
+        </div>
+      </div>
+      <div id="score-category-bars"></div>
     </div>
   </div>
-</div>
+
+</div><!-- end tabs-outer -->
+</div><!-- end container -->
 
 <script>
-// Tab navigation
-function showTab(name) {
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + name).classList.add('active');
-  event.target.classList.add('active');
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const SECTOR_WEIGHTS = {
+  pharma:        {patents:35, trademarks:8,  copyright:7,  tradesecrets:15, ipmstages:20, valuation:15},
+  tech:          {patents:20, trademarks:10, copyright:20, tradesecrets:25, ipmstages:15, valuation:10},
+  manufacturing: {patents:25, trademarks:15, copyright:5,  tradesecrets:20, ipmstages:20, valuation:15},
+  agri:          {patents:20, trademarks:15, copyright:15, tradesecrets:10, ipmstages:25, valuation:15},
+  academic:      {patents:20, trademarks:5,  copyright:35, tradesecrets:10, ipmstages:20, valuation:10},
+  healthcare:    {patents:25, trademarks:12, copyright:10, tradesecrets:18, ipmstages:20, valuation:15},
+  energy:        {patents:28, trademarks:10, copyright:7,  tradesecrets:20, ipmstages:20, valuation:15},
+  other:         {patents:25, trademarks:12, copyright:13, tradesecrets:15, ipmstages:20, valuation:15},
+};
+
+const SECTOR_MSGS = {
+  pharma:'Pharma / Biotech weights applied',
+  tech:'Technology weights applied',
+  manufacturing:'Manufacturing weights applied',
+  agri:'Agriculture weights applied',
+  academic:'Academic / Research weights applied',
+  healthcare:'Healthcare weights applied',
+  energy:'Energy weights applied',
+  other:'Custom weights applied',
+};
+
+const weightKeys = ['patents','trademarks','copyright','tradesecrets','ipmstages','valuation'];
+const weightLabels = {patents:'Patent Portfolio',trademarks:'Trademarks',copyright:'Copyright & Agreements',tradesecrets:'Trade Secrets',ipmstages:'IPM Stage Maturity',valuation:'Lifecycle / Valuation'};
+const weightColors = {patents:'var(--cyan)',trademarks:'#a78bfa',copyright:'var(--green)',tradesecrets:'var(--amber)',ipmstages:'var(--pink)',valuation:'#60a5fa'};
+
+let currentWeights = {...SECTOR_WEIGHTS.pharma};
+
+const lifecycleStages = [
+  {id:'lc-protecting',label:'Protecting Decisions'},
+  {id:'lc-valuation',label:'Valuation Practices'},
+  {id:'lc-budget',label:'Budget & Maintenance'},
+  {id:'lc-portfolio',label:'Portfolio Maintenance'},
+  {id:'lc-enforcement',label:'Enforcement Decisions'},
+  {id:'lc-competitive',label:'Competitive Assessment'},
+  {id:'lc-commercial',label:'Commercialisation'},
+  {id:'lc-business',label:'Business & Market Strategy'},
+  {id:'lc-innovation',label:'Source of New Innovation'},
+];
+
+const policyItems = [
+  {text:'Ownership of intellectual property', risk:'Unclear ownership can invalidate IP claims and cause costly disputes between founders, employees, and institution.'},
+  {text:'Disclosure policy', risk:'Missed or delayed disclosure can result in loss of patent rights due to prior art or statutory bars.'},
+  {text:'Confidentiality obligations', risk:'Without documented confidentiality, trade secrets may lose protection in court.'},
+  {text:'Organisational assessment of innovations for protection', risk:'Unreviewed innovations may be published or disclosed before filing, permanently blocking patent rights.'},
+  {text:'Obtaining IPR — procedures and responsibilities', risk:'Ad hoc filing causes delays, missed deadlines, and inconsistent geographic coverage.'},
+  {text:'Renewal and maintenance of IP rights', risk:'Failure to renew results in loss of protection, often without warning.'},
+  {text:'Filing in foreign countries / international strategy', risk:'No international strategy means competitors can freely use your IP in key markets.'},
+  {text:'Contracts and agreements (assignment, licensing)', risk:'Informal agreements are unenforceable; ambiguous contracts lead to revenue leakage and disputes.'},
+  {text:'Technology transfer framework', risk:'Missed commercialisation opportunities and regulatory risk in cross-border transfers.'},
+  {text:'Revenue sharing (inventors, institution, department)', risk:'Unclear revenue sharing demotivates inventors and causes internal disputes.'},
+  {text:'Infringement, damages, liability and indemnity insurance', risk:'Uninsured IP litigation can cost millions and threaten company survival.'},
+  {text:'Conflict of interest / inventorship disputes', risk:'Unresolved conflicts can invalidate patents and trigger legal action.'},
+  {text:'Dispute resolution process', risk:'Without a defined process, disputes escalate to litigation unnecessarily.'},
+  {text:'Right to regulate / update policy', risk:'Outdated policies become a liability; review rights must be clearly assigned.'},
+  {text:'Jurisdiction and governing law', risk:'Unclear jurisdiction leads to forum shopping by adversaries and unenforceable agreements.'},
+];
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  buildLifecycleSliders();
+  buildPolicyChecklist();
+  buildWeightSliders();
+  onSectorChange();
+});
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+const v = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+const n = id => parseFloat(v(id)) || 0;
+function fmt(x) {
+  const abs = Math.abs(x);
+  if (abs >= 10000000) return (x/10000000).toFixed(1)+'Cr';
+  if (abs >= 100000)   return (x/100000).toFixed(1)+'L';
+  if (abs >= 1000)     return (x/1000).toFixed(1)+'K';
+  return Math.round(x).toString();
 }
-
-// Metrics update
-function updateMetrics() {
-  const total = +v('total-patents') || 0;
-  const granted = +v('patents-granted') || 0;
-  const ideas = +v('total-ideas') || 0;
-  const inv = +v('num-inventors') || 0;
-  document.getElementById('m-patents').textContent = total;
-  document.getElementById('m-grant-rate').textContent = total ? Math.round((granted/total)*100)+'%' : '0%';
-  document.getElementById('m-ideas').textContent = ideas;
-  document.getElementById('m-inventors').textContent = inv;
-}
-
-function v(id) { const el = document.getElementById(id); return el ? el.value : ''; }
-
-// Patent analysis
-function calcPatents() {
-  const total = +v('p-total') || 0;
-  const active = +v('p-active') || 0;
-  const licensed = +v('p-licensed') || 0;
-  const inhouse = +v('p-inhouse') || 0;
-  const sold = +v('p-sold') || 0;
-  const noncomm = +v('p-noncomm') || 0;
-
-  if (!total) return;
-  const pa = document.getElementById('patent-analysis');
-  pa.style.display = 'block';
-  const bars = document.getElementById('patent-bars');
-  const metrics = [
-    { label: 'Active Patents', val: active, total, color: '#00d4ff' },
-    { label: 'Licensed', val: licensed, total: active||1, color: '#10b981' },
-    { label: 'In-house Commercialised', val: inhouse, total: active||1, color: '#7c3aed' },
-    { label: 'Sold', val: sold, total, color: '#f59e0b' },
-    { label: 'Non-commercialised', val: noncomm, total, color: '#ef4444' },
-  ];
-  bars.innerHTML = metrics.map(m => {
-    const pct = m.total ? Math.min(100, Math.round((m.val/m.total)*100)) : 0;
+function colorFromPct(p) { return p >= 70 ? 'var(--green)' : p >= 40 ? 'var(--amber)' : 'var(--red)'; }
+function barClass(p) { return p >= 70 ? 'green' : p >= 40 ? 'amber' : 'red'; }
+function scoreBars(items) {
+  return items.map(({label,val,max,color}) => {
+    const pct = max ? Math.min(100,Math.round((val/max)*100)) : 0;
+    const col = color || colorFromPct(pct);
     return `<div class="score-row">
-      <div class="score-label"><span>${m.label}</span><span style="color:${m.color}">${m.val} (${pct}%)</span></div>
-      <div class="score-bar-bg"><div class="score-bar" style="width:${pct}%;background:${m.color}"></div></div>
+      <div class="score-header"><span class="score-name">${label}</span><span class="score-val" style="color:${col}">${typeof val==='number'?val.toFixed(1):val} / ${max}</span></div>
+      <div class="bar-bg"><div class="bar-fill ${barClass(pct)}" style="width:${pct}%;background:${col}"></div></div>
     </div>`;
   }).join('');
 }
 
-// Copyright calc
-function calcCopyright() {
-  const ids = ['c-conf','c-research','c-book','c-graphic','c-charts','c-mono','c-tech','c-edu','c-video','c-manual','c-db','c-photo','c-music','c-film','c-sound','c-other'];
-  let total = 0;
-  ids.forEach(id => total += +v(id)||0);
-  const academic = (+v('c-conf')||0)+(+v('c-research')||0)+(+v('c-book')||0)+(+v('c-mono')||0)+(+v('c-tech')||0);
-  const media = (+v('c-video')||0)+(+v('c-photo')||0)+(+v('c-music')||0)+(+v('c-film')||0)+(+v('c-sound')||0);
-  document.getElementById('c-total').textContent = total;
-  document.getElementById('c-academic').textContent = academic;
-  document.getElementById('c-media').textContent = media;
+// ─── SECTOR CHANGE ────────────────────────────────────────────────────────────
+function onSectorChange() {
+  const sec = v('sector');
+  currentWeights = {...SECTOR_WEIGHTS[sec] || SECTOR_WEIGHTS.other};
+  document.getElementById('weight-msg').textContent = SECTOR_MSGS[sec] || 'Sector weights applied';
+  updateWeightSliders();
 }
 
-// Valuation calc
-function calcValuation() {
-  const rev = (+v('v-licensing')||0)+(+v('v-inhouse')||0)+(+v('v-sale')||0);
-  const actual = +v('v-actual')||0;
-  const totalRev = Math.max(rev, actual);
-  const cost = (+v('v-maint')||0)+(+v('v-init')||0);
-  const net = totalRev - cost;
-  const roi = cost ? Math.round((net/cost)*100) : 0;
-  
-  const fmt = n => {
-    if (Math.abs(n) >= 10000000) return (n/10000000).toFixed(1)+'Cr';
-    if (Math.abs(n) >= 100000) return (n/100000).toFixed(1)+'L';
-    if (Math.abs(n) >= 1000) return (n/1000).toFixed(1)+'K';
-    return n;
-  };
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+function switchTab(name, el) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+}
 
-  document.getElementById('v-total-rev').textContent = fmt(totalRev);
-  document.getElementById('v-total-cost').textContent = fmt(cost);
-  document.getElementById('v-net').textContent = fmt(net);
-  document.getElementById('v-roi').textContent = roi+'%';
+function switchInner(tab, panel, el) {
+  const container = document.getElementById('tab-' + tab);
+  container.querySelectorAll('.inner-panel').forEach(p => p.classList.remove('active'));
+  container.querySelectorAll('.inner-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(tab + '-' + panel).classList.add('active');
+  if (el) el.classList.add('active');
+}
 
-  const eff = document.getElementById('val-efficiency');
-  const exp = +v('v-expected')||0;
-  if (exp && actual) {
-    const pct = Math.round((actual/exp)*100);
-    eff.innerHTML = `<div class="score-row">
-      <div class="score-label"><span>Revenue vs. Expected</span><span style="color:${pct>=80?'#10b981':pct>=50?'#f59e0b':'#ef4444'}">${pct}%</span></div>
-      <div class="score-bar-bg"><div class="score-bar" style="width:${Math.min(100,pct)}%;background:${pct>=80?'#10b981':pct>=50?'#f59e0b':'#ef4444'}"></div></div>
-    </div>`;
+// ─── OVERVIEW ─────────────────────────────────────────────────────────────────
+function updateOverview() {
+  const patents  = n('ov-patents');
+  const granted  = n('ov-granted');
+  const ideas    = n('ov-ideas');
+  const licensed = n('p-licensed');
+  const inhouse  = n('p-inhouse');
+  const active   = n('p-active');
+
+  document.getElementById('ov-m1').textContent = patents;
+  document.getElementById('ov-m2').textContent = patents ? Math.round((granted/patents)*100)+'%' : '0%';
+  document.getElementById('ov-m3').textContent = ideas;
+  document.getElementById('ov-m4').textContent = n('ov-inventors');
+  document.getElementById('ov-m5').textContent = n('ov-tm');
+  document.getElementById('ov-m6').textContent = n('ov-licenses');
+
+  // Health bars
+  const grantPct = patents ? Math.round((granted/patents)*100) : 0;
+  const protPct  = ideas   ? Math.min(100,Math.round((patents/ideas)*100)) : 0;
+  const commPct  = active  ? Math.min(100,Math.round(((licensed+inhouse)/active)*100)) : 0;
+
+  document.getElementById('h-grant-rate').textContent  = grantPct + '%';
+  document.getElementById('h-prot-ratio').textContent  = protPct  + '%';
+  document.getElementById('h-comm-rate').textContent   = commPct  + '%';
+  document.getElementById('hb-grant').style.width      = grantPct + '%';
+  document.getElementById('hb-prot').style.width       = protPct  + '%';
+  document.getElementById('hb-comm').style.width       = commPct  + '%';
+
+  const callout = document.getElementById('health-callout');
+  if (commPct < 30 && active > 0) {
+    callout.style.display = 'block';
+    callout.className = 'callout callout-warn';
+    callout.innerHTML = '<strong>Low Commercialisation Rate</strong>Active patents with <30% commercialisation rate signals significant idle IP — consider a licensing outreach programme or IP divestiture to recover maintenance costs.';
+  } else if (grantPct < 40 && patents > 0) {
+    callout.style.display = 'block';
+    callout.className = 'callout callout-info';
+    callout.innerHTML = '<strong>Grant Rate Opportunity</strong>A grant rate below 40% may indicate drafting quality or claim scope issues. Consider a patent quality review.';
+  } else {
+    callout.style.display = 'none';
   }
 }
 
-// Lifecycle sliders
-const stages = [
-  { id: 'lc-protecting', label: 'Protecting Decisions' },
-  { id: 'lc-valuation', label: 'Valuation' },
-  { id: 'lc-budget', label: 'Budgets & Maintenance Decisions' },
-  { id: 'lc-portfolio', label: 'Portfolio Maintenance' },
-  { id: 'lc-enforcement', label: 'Enforcement Decisions' },
-  { id: 'lc-competitive', label: 'Competitive Assessment' },
-  { id: 'lc-commercial', label: 'Commercialisation Decisions' },
-  { id: 'lc-business', label: 'Business & Market Strategy' },
-  { id: 'lc-innovation', label: 'Source of New Innovation' },
-];
+// ─── PATENTS ──────────────────────────────────────────────────────────────────
+function calcPatents() {
+  const total  = n('p-total');
+  const active = n('p-active');
+  const granted = n('p-granted');
+  const lapsed = n('p-lapsed');
+  const pct = total => val => total ? Math.min(100,Math.round((val/total)*100)) : 0;
+  const p = pct(total);
 
-function buildSliders() {
+  if (!total) { document.getElementById('patent-health-card').style.display = 'none'; return; }
+  document.getElementById('patent-health-card').style.display = 'block';
+
+  document.getElementById('patent-health-bars').innerHTML = scoreBars([
+    {label:'Active / In Force', val:active, max:total},
+    {label:'Granted', val:granted, max:total},
+    {label:'PCT / International', val:n('p-pct'), max:total, color:'var(--purple)'},
+    {label:'Expired / Lapsed', val:lapsed + n('p-expired'), max:total, color:'var(--red)'},
+  ]);
+  updateOverview();
+}
+
+function calcCommercial() {
+  const active = n('p-active');
+  const licensed = n('p-licensed');
+  const inhouse = n('p-inhouse');
+  const sold = n('p-sold');
+  const potential = n('p-potential');
+  const noncomm = n('p-noncomm');
+  const commercialised = licensed + inhouse + sold;
+  const idle = noncomm;
+  const pct = active ? Math.min(100,Math.round((commercialised/active)*100)) : 0;
+
+  const col = colorFromPct(pct);
+  document.getElementById('commercial-analysis').innerHTML = `
+    ${scoreBars([
+      {label:'Commercialised (licensed + in-house + sold)', val:commercialised, max:active||1},
+      {label:'Commercially Viable but Inactive', val:potential, max:active||1, color:'var(--amber)'},
+      {label:'Non-commercialised', val:idle, max:active||1, color:'var(--red)'},
+    ])}
+    <div class="callout ${pct<30?'callout-danger':pct<60?'callout-warn':'callout-success'}" style="margin-top:1rem">
+      <strong>${pct}% Commercialisation Rate</strong>
+      ${pct < 30 ? 'Critical: Most active patents are generating no return. Maintenance costs with no revenue is a direct financial drain.' :
+        pct < 60 ? 'Moderate: There is significant upside from licensing idle IP. Prioritise outreach for "commercially viable but inactive" assets.' :
+        'Strong: Your IP is well-commercialised. Focus on expanding licensing into new markets.'}
+    </div>
+  `;
+}
+
+// ─── TRADEMARKS ───────────────────────────────────────────────────────────────
+function calcTM() {
+  const national = n('tm-national');
+  const intl = n('tm-intl');
+  const total = national + intl;
+  const watchVal = parseInt(v('tm-watch')) || 0;
+  const counselVal = parseInt(v('tm-counsel')) || 0;
+  const guideVal = parseInt(v('tm-guidelines')) || 0;
+
+  const riskBox = document.getElementById('tm-risk-box');
+  const risks = [];
+  if (!watchVal) risks.push('No monitoring service — undetected infringement can erode brand value significantly');
+  if (!counselVal) risks.push('Class selection without counsel review — common cause of worthless registrations');
+  if (!guideVal) risks.push('No brand guidelines — inconsistent use may weaken trademark rights');
+  if (total > 0 && n('tm-expired') / total > 0.2) risks.push('High lapse rate (>20%) — review renewal tracking process');
+
+  if (risks.length) {
+    riskBox.innerHTML = risks.map(r => `<div class="risk-impact visible">${r}</div>`).join('');
+  } else {
+    riskBox.innerHTML = '<div class="callout callout-success" style="font-size:0.72rem"><strong>TM Protection looks solid</strong>Monitoring, counsel review, and brand guidelines are all in place.</div>';
+  }
+}
+
+// ─── COPYRIGHT ────────────────────────────────────────────────────────────────
+function calcCopyright() {
+  const ids = ['c-conf','c-research','c-book','c-graphic','c-charts','c-mono','c-tech','c-edu','c-video','c-manual','c-db','c-photo','c-music','c-film','c-sound','c-software'];
+  let total = 0;
+  ids.forEach(id => total += n(id));
+  const academic = n('c-conf') + n('c-research') + n('c-book') + n('c-mono') + n('c-tech');
+  const media    = n('c-video') + n('c-photo')   + n('c-music') + n('c-film') + n('c-sound');
+  const digital  = n('c-software') + n('c-db')   + n('c-edu');
+  document.getElementById('c-total').textContent   = total;
+  document.getElementById('c-academic').textContent = academic;
+  document.getElementById('c-media').textContent   = media;
+  document.getElementById('c-digital').textContent = digital;
+}
+
+// ─── TRADE SECRETS ────────────────────────────────────────────────────────────
+function calcTS() {
+  const offboard = parseInt(v('ts-offboard')) || 0;
+  const nda      = parseInt(v('ts-nda'))      || 0;
+  const access   = parseInt(v('ts-access'))   || 0;
+  const riskBox  = document.getElementById('ts-risk-box');
+  const risks = [];
+  if (offboard === 0) risks.push('No off-boarding process — #1 cause of trade secret theft involves departing employees');
+  if (nda < 2) risks.push('Incomplete NDA coverage — unprotected disclosures may destroy trade secret status');
+  if (access < 2) risks.push('No formal access controls — need-to-know principle critical for legal trade secret protection');
+  riskBox.className = 'risk-impact' + (risks.length ? ' visible' : '');
+  riskBox.textContent = risks.join(' · ');
+}
+
+// ─── VALUATION ────────────────────────────────────────────────────────────────
+function calcValuation() {
+  const rev  = n('v-licensing') + n('v-inhouse') + n('v-sale');
+  const act  = n('v-actual');
+  const totalRev = Math.max(rev, act);
+  const cost = n('v-maint') + n('v-init') + n('v-legal');
+  const net  = totalRev - cost;
+  const roi  = cost ? Math.round((net/cost)*100) : 0;
+
+  document.getElementById('v-m-rev').textContent  = fmt(totalRev);
+  document.getElementById('v-m-cost').textContent = fmt(cost);
+  document.getElementById('v-m-net').textContent  = fmt(net);
+  document.getElementById('v-m-roi').textContent  = roi + '%';
+
+  const effBar = document.getElementById('val-efficiency-bar');
+  const exp = n('v-expected');
+  if (exp && act) {
+    const pct = Math.min(150,Math.round((act/exp)*100));
+    const col = colorFromPct(pct > 100 ? 100 : pct);
+    effBar.innerHTML = `<div class="score-row" style="margin-top:1rem">
+      <div class="score-header"><span class="score-name">Actual vs. Expected Revenue</span><span style="color:${col}">${pct}%</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100,pct)}%;background:${col}"></div></div>
+    </div>
+    <div class="callout ${pct<50?'callout-danger':pct<80?'callout-warn':'callout-success'}" style="margin-top:0.75rem;font-size:0.72rem">
+      ${pct < 50 ? '<strong>Revenue Gap</strong>Actual IP revenue is less than 50% of expected. Investigate whether licensing deals need renegotiating or whether commercialisation channels need expanding.' :
+        pct < 80 ? '<strong>Moderate Underperformance</strong>IP revenue is below expectations. Review pricing of licenses and identify under-exploited assets.' :
+        '<strong>On Track</strong>IP revenue is meeting or exceeding expectations. Focus on expanding to new markets.'}
+    </div>`;
+  } else { effBar.innerHTML = ''; }
+
+  const insBox = document.getElementById('val-insurance-callout');
+  const insVal = parseInt(v('v-insurance')) || 0;
+  if (insVal === 0 && cost > 0) {
+    insBox.innerHTML = '<div class="callout callout-danger" style="margin-top:1rem;font-size:0.72rem"><strong>⚠ No IP Insurance</strong>Without IP insurance, a single infringement lawsuit could cost 10–100× your annual IP budget. This is a critical unmanaged risk.</div>';
+  } else { insBox.innerHTML = ''; }
+}
+
+// ─── LIFECYCLE SLIDERS ────────────────────────────────────────────────────────
+function buildLifecycleSliders() {
   const cont = document.getElementById('lifecycle-sliders');
-  cont.innerHTML = stages.map(s => `
-    <div class="score-row">
-      <div class="score-label"><span>${s.label}</span><span class="range-value" id="${s.id}-val">5</span></div>
+  cont.innerHTML = lifecycleStages.map(s => `
+    <div class="range-row">
+      <div class="range-header">
+        <span class="range-label">${s.label}</span>
+        <span class="range-val" id="${s.id}-val" style="color:var(--amber)">5</span>
+      </div>
       <input type="range" id="${s.id}" min="0" max="10" value="5"
-        oninput="document.getElementById('${s.id}-val').textContent=this.value">
+        oninput="const v=this.value; const el=document.getElementById('${s.id}-val'); el.textContent=v; el.style.color=v>=7?'var(--green)':v>=4?'var(--amber)':'var(--red)'">
     </div>
   `).join('');
 }
 
-// Policy checklist
-const policyItems = [
-  'Ownership of intellectual property',
-  'Disclosure policy',
-  'Confidentiality',
-  'Organisational assessment of innovation(s) for protection',
-  'Obtaining IPR',
-  'Renewal of IP rights',
-  'Filing of application in foreign countries',
-  'Contracts and agreements',
-  'Technology transfer',
-  'Revenue sharing',
-  'Infringements, damages, liability, and indemnity insurance',
-  'Conflict of interest / conflict concerning inventorship',
-  'Dispute Resolution',
-  'Right to regulate policy',
-  'Jurisdiction',
-];
-
-function buildPolicy() {
+// ─── POLICY CHECKLIST ─────────────────────────────────────────────────────────
+function buildPolicyChecklist() {
   const ul = document.getElementById('policy-checklist');
   ul.innerHTML = policyItems.map((item, i) => `
     <li>
       <div class="check-box" id="chk-${i}" onclick="toggleCheck(${i})"></div>
       <span class="check-num">${i+1}.</span>
-      <span class="check-text">${item}</span>
+      <span class="check-label">
+        <div class="check-title">${item.text}</div>
+        <div class="check-risk">Risk if missing: ${item.risk}</div>
+      </span>
     </li>
   `).join('');
 }
 
 function toggleCheck(i) {
-  const el = document.getElementById('chk-'+i);
+  const el = document.getElementById('chk-' + i);
   el.classList.toggle('checked');
   el.textContent = el.classList.contains('checked') ? '✓' : '';
   const checked = document.querySelectorAll('.check-box.checked').length;
-  document.getElementById('policy-score').textContent = checked+'/15';
-  document.getElementById('policy-pct').textContent = Math.round((checked/15)*100)+'%';
+  document.getElementById('policy-score').textContent = checked + '/15';
+  document.getElementById('policy-pct').textContent = Math.round((checked/15)*100) + '%';
+  document.getElementById('policy-gaps').textContent = 15 - checked;
+  document.getElementById('policy-progress').style.width = Math.round((checked/15)*100) + '%';
 }
 
-// Score computation
+// ─── WEIGHT SLIDERS ───────────────────────────────────────────────────────────
+function buildWeightSliders() {
+  const cont = document.getElementById('weight-sliders');
+  cont.innerHTML = weightKeys.map(k => `
+    <div class="weight-row">
+      <span class="weight-name">${weightLabels[k]}</span>
+      <input type="range" class="weight-bar-input" id="w-${k}" min="0" max="50" step="1" value="${currentWeights[k]}"
+        oninput="updateWeightTotal()">
+      <span class="weight-val" id="wv-${k}" style="color:${weightColors[k]}">${currentWeights[k]}</span>
+    </div>
+  `).join('');
+}
+
+function updateWeightSliders() {
+  weightKeys.forEach(k => {
+    const slider = document.getElementById('w-' + k);
+    const val = document.getElementById('wv-' + k);
+    if (slider) { slider.value = currentWeights[k]; val.textContent = currentWeights[k]; }
+  });
+  updateWeightTotal();
+}
+
+function updateWeightTotal() {
+  weightKeys.forEach(k => {
+    const el = document.getElementById('wv-' + k);
+    const s = document.getElementById('w-' + k);
+    if (el && s) { el.textContent = s.value; currentWeights[k] = parseInt(s.value); }
+  });
+  const total = weightKeys.reduce((sum, k) => sum + (parseInt(document.getElementById('w-'+k)?.value)||0), 0);
+  const el = document.getElementById('weight-total');
+  el.textContent = total;
+  el.style.color = total === 100 ? 'var(--green)' : 'var(--red)';
+}
+
+// ─── SCORE COMPUTATION ────────────────────────────────────────────────────────
 function computeScore() {
-  // Patent score (0-25)
-  const total = +v('p-total')||0;
-  const active = +v('p-active')||0;
-  const licensed = +v('p-licensed')||0;
-  const inhouse = +v('p-inhouse')||0;
-  const patentScore = total > 0 ? Math.min(25, 
-    10 * (active/Math.max(total,1)) +
-    8 * ((licensed+inhouse)/Math.max(total,1)) +
-    7 * (+v('p-pct')>0 ? 1 : 0.5)
+  const wTotal = weightKeys.reduce((s,k)=>s+currentWeights[k],0);
+  if (wTotal !== 100) {
+    alert('Weights must total 100 before calculating. Current total: ' + wTotal);
+    return;
+  }
+
+  // 1. Patent score (raw 0–100, then weighted)
+  const pTotal = n('p-total');
+  const pActive = n('p-active');
+  const pLicensed = n('p-licensed') + n('p-inhouse');
+  const pct = x => pTotal ? Math.min(100,(x/pTotal)*100) : 0;
+  const patentRaw = pTotal > 0 ? (
+    pct(pActive) * 0.3 +
+    pct(pLicensed) * 0.4 +
+    (n('p-pct') > 0 ? 20 : 0) +
+    (n('p-granted')/Math.max(pTotal,1) > 0.4 ? 10 : 5)
   ) : 0;
+  const patentScore = Math.min(100, patentRaw) * currentWeights.patents / 100;
 
-  // Copyright score (0-15)
-  const cTotal = +document.getElementById('c-total').textContent || 0;
-  const copyrightScore = Math.min(15, cTotal * 0.3);
+  // 2. Trademark score
+  const tmTotal = n('tm-national') + n('tm-intl');
+  const tmWatch = parseInt(v('tm-watch')) || 0;
+  const tmCounsel = parseInt(v('tm-counsel')) || 0;
+  const tmGuide = parseInt(v('tm-guidelines')) || 0;
+  const tmRaw = Math.min(100, (tmTotal > 0 ? 30 : 0) + tmWatch*20 + tmCounsel*25 + tmGuide*25);
+  const tmScore = tmRaw * currentWeights.trademarks / 100;
 
-  // Policy score (0-25)
-  const checked = document.querySelectorAll('.check-box.checked').length;
-  const policyScore = (checked/15) * 25;
+  // 3. Copyright score
+  const cTotal = parseInt(document.getElementById('c-total').textContent) || 0;
+  const copyrightRaw = Math.min(100, cTotal * 2);
+  const copyrightScore = copyrightRaw * currentWeights.copyright / 100;
 
-  // IPM stages score (0-20)
-  const stageScores = ['s-policy','s-security','s-gen-process','s-selection','s-admin','s-assess','s-maint','s-comm','s-acq','s-enforce']
-    .map(id => +v(id)||0).reduce((a,b)=>a+b, 0);
-  const stageScore = (stageScores / 20) * 20;
+  // 4. Trade secret score
+  const tsNDA = parseInt(v('ts-nda')) || 0;
+  const tsAccess = parseInt(v('ts-access')) || 0;
+  const tsOffboard = parseInt(v('ts-offboard')) || 0;
+  const tsDigital = parseInt(v('ts-digital')) || 0;
+  const tsDocs = n('ts-docs');
+  const tsRaw = Math.min(100, tsNDA*15 + tsAccess*15 + tsOffboard*25 + tsDigital*15 + (tsDocs>0?30:0));
+  const tsScore = tsRaw * currentWeights.tradesecrets / 100;
 
-  // Valuation / lifecycle score (0-15)
-  let lcTotal = 0;
-  stages.forEach(s => lcTotal += +v(s.id)||5);
-  const lcScore = (lcTotal / (stages.length * 10)) * 15;
+  // 5. IPM stages score
+  const stageFields = ['s-policy','s-security','s-gen-process','s-selection','s-admin','s-assess','s-maint','s-comm','s-acq','s-enforce'];
+  const stageSum = stageFields.reduce((sum,id) => sum + (parseInt(v(id))||0), 0);
+  const stageRaw = Math.min(100, (stageSum / 20) * 100);
+  const stageScore = stageRaw * currentWeights.ipmstages / 100;
 
-  const total_score = patentScore + copyrightScore + policyScore + stageScore + lcScore;
-  const pct = Math.min(100, Math.round(total_score));
+  // 6. Lifecycle / valuation score
+  let lcSum = 0;
+  lifecycleStages.forEach(s => lcSum += parseFloat(v(s.id)) || 5);
+  const lcRaw = (lcSum / (lifecycleStages.length * 10)) * 100;
+  const lcScore = lcRaw * currentWeights.valuation / 100;
 
-  // Render score bars
-  const sb = document.getElementById('score-bars');
+  // Total audit score
+  const auditScore = Math.min(100, Math.round(patentScore + tmScore + copyrightScore + tsScore + stageScore + lcScore));
+
+  // Readiness score (from strategy fields)
+  const geoVal = parseInt(v('str-geo')) || 0;
+  const licPlan = parseInt(v('str-license-plan')) || 0;
+  const budPlan = parseInt(v('str-budget')) || 0;
+  const disclosure = parseInt(v('str-disclosure')) || 0;
+  const training = parseInt(v('str-training')) || 0;
+  const tmExpand = parseInt(v('tm-str-expand')) || 0;
+  const tmCheck = parseInt(v('tm-str-check')) || 0;
+  const rdProjects = Math.min(3, n('str-rd-projects'));
+  const readinessRaw = geoVal*10 + licPlan*15 + budPlan*15 + disclosure*12 + training*10 + tmExpand*10 + tmCheck*8 + rdProjects*10 + (parseInt(v('v-insurance'))||0)*10;
+  const readinessScore = Math.min(100, Math.round(readinessRaw));
+
+  // Risk level
+  const policyChecked = document.querySelectorAll('.check-box.checked').length;
+  const riskFactors = [
+    (parseInt(v('ts-offboard'))||0) === 0,
+    (parseInt(v('ts-nda'))||0) === 0,
+    (parseInt(v('tm-watch'))||0) === 0,
+    (parseInt(v('v-insurance'))||0) === 0,
+    policyChecked < 7,
+    (n('p-active') > 0 && (n('p-licensed')+n('p-inhouse'))/n('p-active') < 0.2),
+  ].filter(Boolean).length;
+  const riskLevel = riskFactors >= 4 ? 'HIGH' : riskFactors >= 2 ? 'MED' : 'LOW';
+  const riskColor = riskLevel === 'HIGH' ? 'var(--red)' : riskLevel === 'MED' ? 'var(--amber)' : 'var(--green)';
+
+  // Render
   const cats = [
-    { label: 'Patent Portfolio', score: patentScore, max: 25, color: '#00d4ff' },
-    { label: 'Copyright Assets', score: copyrightScore, max: 15, color: '#10b981' },
-    { label: 'IP Policy Framework', score: policyScore, max: 25, color: '#7c3aed' },
-    { label: 'IPM Stage Maturity', score: stageScore, max: 20, color: '#f59e0b' },
-    { label: 'IP Lifecycle Management', score: lcScore, max: 15, color: '#f472b6' },
+    {label:'Patent Portfolio', score:patentScore, max:currentWeights.patents, raw:Math.round(patentRaw), color:'var(--cyan)'},
+    {label:'Trademarks', score:tmScore, max:currentWeights.trademarks, raw:Math.round(tmRaw), color:'#a78bfa'},
+    {label:'Copyright & Agreements', score:copyrightScore, max:currentWeights.copyright, raw:Math.round(copyrightRaw), color:'var(--green)'},
+    {label:'Trade Secrets', score:tsScore, max:currentWeights.tradesecrets, raw:Math.round(tsRaw), color:'var(--amber)'},
+    {label:'IPM Stage Maturity', score:stageScore, max:currentWeights.ipmstages, raw:Math.round(stageRaw), color:'var(--pink)'},
+    {label:'Lifecycle Management', score:lcScore, max:currentWeights.valuation, raw:Math.round(lcRaw), color:'#60a5fa'},
   ];
-  sb.innerHTML = cats.map(c => {
-    const p = Math.round((c.score/c.max)*100);
-    return `<div class="score-row">
-      <div class="score-label">
-        <span>${c.label}</span>
-        <span style="color:${c.color}">${c.score.toFixed(1)}/${c.max}</span>
-      </div>
-      <div class="score-bar-bg"><div class="score-bar" style="width:${p}%;background:${c.color}"></div></div>
-    </div>`;
-  }).join('');
 
-  // Show result
+  document.getElementById('score-breakdown').innerHTML = scoreBars(
+    cats.map(c => ({label:`${c.label} (raw: ${c.raw}/100)`, val:parseFloat(c.score.toFixed(1)), max:c.max, color:c.color}))
+  );
+
   const panel = document.getElementById('result-panel');
   panel.style.display = 'block';
-  document.getElementById('final-score').textContent = pct + '/100';
+  document.getElementById('final-audit-num').textContent = auditScore;
+  document.getElementById('readiness-score').textContent = readinessScore;
+  document.getElementById('readiness-score').style.color = colorFromPct(readinessScore);
+  document.getElementById('risk-level').textContent = riskLevel;
+  document.getElementById('risk-level').style.color = riskColor;
 
-  let rating, color, recs = [];
-  if (pct >= 80) {
-    rating = '🏆 Excellent IP Management'; color = '#10b981';
-    recs = ['Maintain and strengthen existing IP strategy.', 'Consider IP monetisation and global expansion.', 'Establish IP as a strategic business asset.'];
-  } else if (pct >= 60) {
-    rating = '✅ Good IP Portfolio'; color = '#00d4ff';
-    recs = ['Improve commercialisation of idle IP.', 'Strengthen the IP policy framework coverage.', 'Increase enforcement activities.'];
-  } else if (pct >= 40) {
-    rating = '⚠️ Developing IP Capability'; color = '#f59e0b';
-    recs = ['Implement formal IP policy framework.', 'Create a systematic IP assessment process.', 'Focus on documenting and protecting existing IP.'];
+  let rating, ratingColor, recs = [];
+  if (auditScore >= 80) {
+    rating = '🏆 Excellent'; ratingColor = 'var(--green)';
+    recs = [
+      {icon:'→',text:'Maintain and strengthen the portfolio with systematic annual reviews.'},
+      {icon:'→',text:'Explore global IP monetisation and cross-licensing opportunities.'},
+      {icon:'→',text:'Establish IP as a formal line item on your balance sheet (IP asset accounting).'},
+    ];
+  } else if (auditScore >= 60) {
+    rating = '✅ Good'; ratingColor = 'var(--cyan)';
+    recs = [
+      {icon:'→',text:'Prioritise commercialising idle active patents — calculate maintenance cost vs. potential licensing revenue.'},
+      {icon:'→',text:'Complete missing IP policy components, especially enforcement and revenue sharing.'},
+      {icon:'→',text:'Introduce IP insurance to cap downside risk on your most valuable assets.'},
+    ];
+  } else if (auditScore >= 40) {
+    rating = '⚠ Developing'; ratingColor = 'var(--amber)';
+    recs = [
+      {icon:'→',text:'Implement a formal IP policy covering ownership, disclosure, and renewal as a first priority.'},
+      {icon:'→',text:'Document trade secrets and ensure all key staff have signed NDAs.'},
+      {icon:'→',text:'Create a basic idea-to-IP pipeline with a documented disclosure process.'},
+      {icon:'→',text:'Engage an IP attorney to review your trademark class selections.'},
+    ];
   } else {
-    rating = '🔴 IP Management Needs Attention'; color = '#ef4444';
-    recs = ['Start with an IP audit and inventory creation.', 'Develop a basic IP policy.', 'Identify and protect key innovations.', 'Engage an IP professional/attorney.'];
+    rating = '🔴 Needs Attention'; ratingColor = 'var(--red)';
+    recs = [
+      {icon:'⚠',text:'Critical: Begin with an IP inventory — you cannot manage what you haven\'t catalogued.'},
+      {icon:'⚠',text:'Draft a basic IP policy covering ownership and confidentiality immediately.'},
+      {icon:'⚠',text:'All key employees should sign NDAs before any IP work is disclosed.'},
+      {icon:'⚠',text:'Engage a qualified IP professional to assess your highest-risk exposure areas.'},
+      {icon:'⚠',text:'Review off-boarding procedures to prevent trade secret loss.'},
+    ];
   }
   document.getElementById('final-rating').textContent = rating;
-  document.getElementById('final-rating').style.color = color;
-  document.getElementById('final-recommendations').innerHTML = '<strong style="color:var(--text);display:block;margin-bottom:0.5rem">Recommendations:</strong>' + recs.map(r => '→ ' + r).join('<br>');
+  document.getElementById('final-rating').style.color = ratingColor;
+  document.getElementById('recs-container').innerHTML = recs.map(r =>
+    `<div class="rec-item"><span class="rec-arrow" style="color:${ratingColor}">${r.icon}</span><span>${r.text}</span></div>`
+  ).join('');
+
+  // Mini bar chart
+  document.getElementById('score-category-bars').innerHTML = '<div style="margin-top:1.5rem;border-top:1px solid var(--border);padding-top:1.5rem">' +
+    scoreBars(cats.map(c => ({label:c.label, val:parseFloat(c.score.toFixed(1)), max:c.max, color:c.color}))) +
+    '</div>';
+
+  panel.scrollIntoView({behavior:'smooth', block:'start'});
 }
 
+// ─── EXPORT ───────────────────────────────────────────────────────────────────
 function exportReport() {
   const org = v('org-name') || 'Organisation';
   const year = v('audit-year') || new Date().getFullYear();
-  const scoreEl = document.getElementById('final-score');
-  const ratingEl = document.getElementById('final-rating');
-  const score = scoreEl ? scoreEl.textContent : 'Not calculated';
-  const rating = ratingEl ? ratingEl.textContent : '';
+  const finalScore = document.getElementById('final-audit-num')?.textContent || 'Not calculated';
+  const rating = document.getElementById('final-rating')?.textContent || '';
+  const readiness = document.getElementById('readiness-score')?.textContent || '—';
+  const riskLevel = document.getElementById('risk-level')?.textContent || '—';
   const checked = document.querySelectorAll('.check-box.checked').length;
 
-  const content = `IP AUDIT REPORT
+  const content = `
+IP AUDIT & STRATEGY REPORT
 ===========================================
-Organisation: ${org}
-Audit Year: ${year}
-Generated: ${new Date().toLocaleDateString()}
+Organisation : ${org}
+Sector       : ${v('sector')}
+Audit Year   : ${year}
+Generated    : ${new Date().toLocaleDateString()}
+Currency     : ${v('currency')}
 
+AUDIT SCORE     : ${finalScore}/100 — ${rating}
+READINESS SCORE : ${readiness}/100
+RISK LEVEL      : ${riskLevel}
+
+─────────────────────────────────────────
 PATENT PORTFOLIO
------------------
-Total Patents Filed: ${v('p-total')||0}
-PCT Applications: ${v('p-pct')||0}
-Indian Applications: ${v('p-india')||0}
-Active Patents: ${v('p-active')||0}
-Licensed: ${v('p-licensed')||0}
-In-house Commercialised: ${v('p-inhouse')||0}
+─────────────────────────────────────────
+Total Filed         : ${n('p-total')}
+Granted             : ${n('p-granted')}
+Active / In Force   : ${n('p-active')}
+PCT Applications    : ${n('p-pct')}
+Indian Applications : ${n('p-india')}
+US (USPTO)          : ${n('p-us')}
+EPO                 : ${n('p-epo')}
+Licensed            : ${n('p-licensed')}
+In-house Commercial : ${n('p-inhouse')}
+Sold / Assigned     : ${n('p-sold')}
+Lapsed / Abandoned  : ${n('p-lapsed')}
 
+─────────────────────────────────────────
+TRADEMARKS
+─────────────────────────────────────────
+National Registrations  : ${n('tm-national')}
+International (Madrid)  : ${n('tm-intl')}
+Monitoring Service      : ${v('tm-watch')}
+Counsel Class Review    : ${v('tm-counsel')}
+
+─────────────────────────────────────────
 COPYRIGHT ASSETS
------------------
-Total Copyright Material: ${document.getElementById('c-total').textContent}
+─────────────────────────────────────────
+Total Copyright Material : ${document.getElementById('c-total').textContent}
+Academic Publications    : ${document.getElementById('c-academic').textContent}
+Media Assets             : ${document.getElementById('c-media').textContent}
 
-AGREEMENTS & TRADE SECRETS
-----------------------------
-MTAs: ${v('ag-mta')||0}
-Licensing Agreements: ${v('ag-license')||0}
-NDAs: ${v('ag-nda')||0}
+─────────────────────────────────────────
+TRADE SECRETS
+─────────────────────────────────────────
+Documented Trade Secrets : ${n('ts-docs')}
+NDA Coverage             : ${v('ts-nda')}
+Off-boarding Process     : ${v('ts-offboard')}
+Access Controls          : ${v('ts-access')}
 
+─────────────────────────────────────────
+AGREEMENTS
+─────────────────────────────────────────
+MTAs                     : ${n('ag-mta')}
+Outbound Licenses        : ${n('ag-license-out')}
+NDAs                     : ${n('ag-nda')}
+
+─────────────────────────────────────────
+FINANCIAL SUMMARY
+─────────────────────────────────────────
+Actual Revenue / Year    : ${v('v-actual')}
+Maintenance Cost         : ${v('v-maint')}
+Net IP Value             : ${document.getElementById('v-m-net').textContent}
+ROI on IP                : ${document.getElementById('v-m-roi').textContent}
+IP Insurance             : ${v('v-insurance')}
+
+─────────────────────────────────────────
 IP POLICY
------------
-Policy Components Implemented: ${checked}/15
+─────────────────────────────────────────
+Components Implemented   : ${checked}/15
 
-VALUATION
------------
-Actual Revenue/Year: ${v('v-actual')||0}
-Total Cost: ${(+v('v-maint')||0)+(+v('v-init')||0)}
-Net IP Value: ${document.getElementById('v-net').textContent}
-ROI: ${document.getElementById('v-roi').textContent}
+===========================================
+Generated by IP Audit & Strategy Calculator v2
+`.trim();
 
-OVERALL AUDIT SCORE: ${score}
-RATING: ${rating}
-===========================================`;
-
-  const blob = new Blob([content], { type: 'text/plain' });
+  const blob = new Blob([content], {type:'text/plain'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `IP_Audit_Report_${org}_${year}.txt`;
+  a.download = `IP_Audit_${org}_${year}.txt`;
   a.click();
+  URL.revokeObjectURL(url);
 }
-
-// Init
-buildSliders();
-buildPolicy();
 </script>
 </body>
 </html>
